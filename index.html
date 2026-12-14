@@ -1,18 +1,604 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web RPG Prototype</title>
-    <meta name="description" content="A web-based 2D RPG prototype featuring physics-based combat, character customization, and narrative elements." />
-    <meta property="og:title" content="Web RPG Prototype" />
-    <meta property="og:description" content="A web-based 2D RPG prototype featuring physics-based combat, character customization, and narrative elements." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>COMBAT RPG — Wrestling Empire City</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0b1020;font-family:Arial,Helvetica,sans-serif;color:#fff}
+#c{position:fixed;inset:0}canvas{display:block}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(5,8,20,.12),rgba(5,8,20,.62));z-index:20;padding:16px;text-align:center}
+h1{margin:0;font-size:clamp(30px,7vw,64px);letter-spacing:2px;text-shadow:0 4px 0 #7a1020,0 8px 24px #000}
+.sub{font-weight:bold;color:#ffd84d;letter-spacing:3px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:900px}
+.card{width:150px;height:150px;border:3px solid #fff;border-radius:18px;cursor:pointer;color:#fff;font-weight:900;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:12px;text-shadow:0 2px 6px #000;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.card:active{transform:scale(.96)}.card small{font-size:12px;font-weight:bold;color:#ffe}
+#cardPlay{background:linear-gradient(160deg,#ffcf3f,#d81f3c 60%,#35104d)}
+#cardCustom{background:linear-gradient(160deg,#37c8ff,#2743c7 60%,#101a4d)}
+#cardHow{background:linear-gradient(160deg,#69e58a,#12805c 60%,#06382b)}
+#cardContinue{background:linear-gradient(160deg,#ff9a3d,#8a2be2 65%,#240b45)}
+.hidden{display:none!important}
+.sheet{background:rgba(10,14,32,.94);border:2px solid #ffd84d;border-radius:18px;padding:18px;max-width:560px;width:94vw;max-height:88vh;overflow:auto;text-align:left}
+.sheet h2{margin:0 0 10px;color:#ffd84d}.sheet button,.btn{background:#d81f3c;color:#fff;border:2px solid #fff;border-radius:12px;padding:12px 18px;font-weight:900;font-size:16px;cursor:pointer;margin:4px}
+.sheet button.alt{background:#2743c7}.sw{display:inline-block;width:38px;height:38px;border-radius:50%;border:3px solid #fff;margin:4px;cursor:pointer}
+input{font-size:18px;padding:10px;border-radius:10px;border:2px solid #ffd84d;width:100%;margin:6px 0 12px}
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;padding:10px;pointer-events:none}
+.bar{height:18px;background:rgba(0,0,0,.55);border:2px solid #fff;border-radius:10px;overflow:hidden;margin:4px 0;max-width:420px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#37e05a,#b6ff4d);transition:width .15s}
+#stam i{background:linear-gradient(90deg,#ffd84d,#ff8a3d)}#xpbar i{background:linear-gradient(90deg,#37c8ff,#b44dff)}
+#hudTop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#stats{background:rgba(0,0,0,.5);border-radius:12px;padding:8px 12px;font-weight:bold}
+#quest{background:rgba(0,0,0,.5);border-radius:12px;padding:8px 12px;max-width:46vw;font-size:14px}
+#quest b{color:#ffd84d}
+#banner{position:fixed;top:22%;left:0;right:0;text-align:center;font-size:clamp(26px,6vw,54px);font-weight:900;letter-spacing:2px;text-shadow:0 4px 0 #7a1020,0 8px 24px #000;z-index:15;pointer-events:none}
+#toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);border:2px solid #ffd84d;border-radius:12px;padding:8px 16px;font-weight:bold;z-index:15;pointer-events:none;white-space:nowrap}
+#joy{position:fixed;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.6);z-index:12;touch-action:none}
+#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,216,77,.9);border:2px solid #fff}
+#btns{position:fixed;right:14px;bottom:18px;width:168px;height:168px;z-index:12}
+.ab{position:absolute;width:64px;height:64px;border-radius:50%;border:3px solid #fff;color:#fff;font-weight:900;font-size:13px;touch-action:none}
+.ab:active{transform:scale(.92)}
+#bA{right:52px;bottom:0;background:#d81f3c}#bB{right:0;bottom:52px;background:#2743c7}#bX{left:0;bottom:52px;background:#12805c}#bY{right:52px;top:0;background:#8a2be2}
+#inv{position:fixed;right:10px;top:110px;z-index:11;display:flex;flex-direction:column;gap:6px}
+#inv button{background:rgba(0,0,0,.65);color:#fff;border:2px solid #ffd84d;border-radius:10px;padding:8px;font-weight:bold}
+.dmg{position:fixed;font-weight:900;color:#ffd84d;text-shadow:0 2px 4px #000;z-index:14;pointer-events:none;font-size:22px}
+@media(max-width:640px){.card{width:128px;height:128px}#quest{font-size:12px}}
+</style></head><body>
+<div id="c"></div>
+<div id="hud" class="hidden"><div id="hudTop">
+<div style="flex:1"><div id="pname" style="font-weight:900;text-shadow:0 2px 4px #000">HERO</div>
+<div class="bar"><i id="hp" style="width:100%"></i></div>
+<div class="bar" id="stam"><i id="st" style="width:100%"></i></div>
+<div class="bar" id="xpbar"><i id="xp" style="width:0%"></i></div>
+<div id="stats">Lv 1 · $0</div></div>
+<div id="quest"><b>QUEST</b><div id="questText">Talk to the promoter by the gym.</div></div>
+</div></div>
+<div id="inv" class="hidden">
+<button id="invHeal">Heal x0</button><button id="invJournal">Journal</button><button id="invSave">Save</button>
+</div>
+<div id="banner"></div><div id="toast" class="hidden"></div>
+<div id="joy" class="hidden"><div id="stick"></div></div>
+<div id="btns" class="hidden">
+<button class="ab" id="bY">Y<br><span>Block</span></button>
+<button class="ab" id="bX">X<br><span>Weapon</span></button>
+<button class="ab" id="bB">B<br><span>Grapple</span></button>
+<button class="ab" id="bA">A<br><span>Strike</span></button>
+</div>
 
+<div id="menu" class="panel">
+<div class="sub">WRESTLING EMPIRE CITY</div><h1>COMBAT RPG</h1>
+<div class="cards">
+<button class="card" id="cardPlay">PLAY<small>Roam the city · Fight in the ring</small></button>
+<button class="card" id="cardContinue">CONTINUE<small>Load your career</small></button>
+<button class="card" id="cardCustom">CUSTOMIZE<small>Your fighter, your colors</small></button>
+<button class="card" id="cardHow">HOW TO PLAY<small>Controls &amp; systems</small></button>
+</div><div id="loadMsg">Loading your fighter…</div>
+</div>
+
+<div id="custom" class="panel hidden"><div class="sheet">
+<h2>CREATE YOUR FIGHTER</h2>
+<label>Name</label><input id="nameIn" maxlength="16" value="HERO">
+<div>Skin</div><div id="swSkin"></div>
+<div>Shirt / torso</div><div id="swShirt"></div>
+<div>Pants</div><div id="swPants"></div>
+<div>Hair</div><div id="swHair"></div>
+<button id="customDone">DONE — FIGHT!</button><button class="alt" id="customBack">Back</button>
+</div></div>
+
+<div id="how" class="panel hidden"><div class="sheet">
+<h2>HOW TO PLAY</h2>
+<p><b>Move:</b> left thumb stick (or WASD). Drag screen to look around.</p>
+<p><b>A Strike</b> — combo strings, third hit launches. <b>B Grapple</b> — collar-and-elbow into throws; press B by a downed rival for ground holds. <b>X</b> — pick up / swing weapons, talk, enter ring. <b>Y</b> — block; tap Y while moving to sidestep.</p>
+<p><b>The world:</b> Wrestling Empire career — roam the city, take promoter quests, street brawls for cash, ring matches for fame. Skills grow by use: Striking, Grappling, Athletics. Level up, pick a perk, loot rivals, heal from inventory, save your career.</p>
+<p><b>Systems live in this build:</b> Empire roaming + career · 2K-style entrances &amp; arena presentation · Urban Reign street brawls &amp; weapons · Tekken combo strings, launchers, juggles, sidestep · Skyrim skills-by-use, quests, dialogue choices, loot.</p>
+<button id="howBack">Back</button>
+</div></div>
+
+<div id="dialog" class="panel hidden"><div class="sheet">
+<h2 id="dlgName">PROMOTER</h2><p id="dlgText"></p><div id="dlgBtns"></div>
+</div></div>
+
+<div id="journal" class="panel hidden"><div class="sheet">
+<h2>CAREER JOURNAL</h2><div id="journalBody"></div>
+<button id="journalClose">Close</button>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.js","three/addons/loaders/":"./assets/vendor/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), rand=(a,b)=>a+Math.random()*(b-a);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x87bfe8); scene.fog=new THREE.Fog(0x87bfe8,60,160);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+$('c').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xcfe8ff,0x667755,1.9));
+const sun=new THREE.DirectionalLight(0xffffff,2.6); sun.position.set(30,50,20); sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-45;sun.shadow.camera.right=45;sun.shadow.camera.top=45;sun.shadow.camera.bottom=-45;
+scene.add(sun);
+
+// ---------- state ----------
+const SAVE_KEY='combat-rpg-empire-city-v1';
+let S={name:'HERO',skin:'#d9a87e',shirt:'#22242e',pants:'#3d527a',hair:'#52381f',
+ level:1,xp:0,money:50,heals:2,quest:0,district:1,wins:0,
+ skills:{Striking:1,Grappling:1,Athletics:1},perk:''};
+try{const s=localStorage.getItem(SAVE_KEY); if(s) S={...S,...JSON.parse(s)};}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}};
+let playing=false, mode='menu';
+
+// ---------- city ----------
+const colliders=[]; // {x,z,hw,hd}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const groundTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#4b515b';g.fillRect(0,0,w,h);
+ g.fillStyle='#565d66';g.fillRect(0,0,w,26);g.fillRect(0,h-26,w,26);g.fillRect(0,0,26,h);g.fillRect(w-26,0,26,h);
+ g.fillStyle='#f5d13d';for(let i=0;i<8;i++)g.fillRect(i*64+14,h/2-4,36,8);
+ g.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<8;i++)g.fillRect(w/2-4,i*64+14,8,36);});
+groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping;groundTex.repeat.set(6,6);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(150,150),new THREE.MeshStandardMaterial({map:groundTex,roughness:1}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const plaza=new THREE.Mesh(new THREE.CircleGeometry(17,40),new THREE.MeshStandardMaterial({color:0x8d929c,roughness:1}));
+plaza.rotation.x=-Math.PI/2;plaza.position.set(0,.02,-34);plaza.receiveShadow=true;scene.add(plaza);
+
+function building(x,z,w,d,h,color,sign){
+ const tex=canvasTex(256,256,(g,W,H)=>{g.fillStyle=color;g.fillRect(0,0,W,H);
+  for(let r=0;r<6;r++)for(let c=0;c<5;c++){g.fillStyle=Math.random()<.25?'#ffe9a3':'#bfe3ff';
+   g.fillRect(18+c*46,20+r*38,30,24);g.strokeStyle='rgba(0,0,0,.4)';g.strokeRect(18+c*46,20+r*38,30,24);}});
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:tex,roughness:.9}));
+ m.position.set(x,h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.5,d+.4),new THREE.MeshStandardMaterial({color:0x2c2f36}));
+ roof.position.set(x,h+.25,z);scene.add(roof);
+ if(sign){const st=canvasTex(512,96,(g,W,H)=>{g.fillStyle='#141824';g.fillRect(0,0,W,H);
+   g.fillStyle='#ffd84d';g.font='900 52px Arial';g.textAlign='center';g.fillText(sign,W/2,64);});
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(w,12),2.2),new THREE.MeshBasicMaterial({map:st}));
+  s.position.set(x,3.4,z+(z<0?d/2+.06:-d/2-.06)); if(z>=0)s.rotation.y=Math.PI; scene.add(s);}
+ colliders.push({x,z,hw:w/2,hd:d/2}); return m;}
+building(-26,-14,18,14,22,'#7a4a3a','EMPIRE GYM'); building(26,-14,18,14,28,'#4a5a7a','HOTEL ROYAL');
+building(-26,16,18,14,18,'#5a6e4a','DINER'); building(26,16,18,14,24,'#6e4a6a','CLUB NEON');
+building(-26,-46,18,14,26,'#54606e','ARENA'); building(26,-46,18,14,20,'#7a6a3a','PAWN SHOP');
+building(-52,-30,16,16,34,'#46536b'); building(52,-30,16,16,30,'#6b4a46');
+building(-52,4,16,16,26,'#4a6b5a'); building(52,4,16,16,38,'#5a4a6b');
+building(0,34,26,14,20,'#63544a','CITY HALL'); building(-52,34,16,16,22,'#546e7a'); building(52,34,16,16,28,'#7a5454');
+// props: crates, barrels, lamps, cars
+const props=[];
+function crate(x,z){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),
+ new THREE.MeshStandardMaterial({color:0x9a6b3f,roughness:1}));m.position.set(x,.5,z);
+ m.castShadow=m.receiveShadow=true;scene.add(m);props.push({m,vx:0,vz:0,vy:0,r:.7});}
+function barrel(x,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,1.05,14),
+ new THREE.MeshStandardMaterial({color:0x2e6ea6,roughness:.6,metalness:.3}));m.position.set(x,.53,z);
+ m.castShadow=true;scene.add(m);props.push({m,vx:0,vz:0,vy:0,r:.55});}
+[[-8,4],[-7.2,4.6],[9,-6],[10,-5],[-12,-24],[13,-26],[6,12],[-6,14]].forEach(p=>crate(p[0],p[1]));
+[[8,6],[-10,-8],[12,-20],[-14,-30],[5,-14]].forEach(p=>barrel(p[0],p[1]));
+for(let i=-2;i<=2;i++){for(const x of[-16,16]){const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,5,8),
+ new THREE.MeshStandardMaterial({color:0x333a44,metalness:.6,roughness:.4}));
+ pole.position.set(x,2.5,i*18-8);scene.add(pole);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),new THREE.MeshBasicMaterial({color:0xfff2b0}));
+ lamp.position.set(x,5.1,i*18-8);scene.add(lamp);}}
+function car(x,z,color,rot){const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.9,.62,4.4),new THREE.MeshStandardMaterial({color,metalness:.5,roughness:.35}));
+ body.position.y=.55;body.castShadow=true;g.add(body);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(1.7,.55,2.1),new THREE.MeshStandardMaterial({color:0x18222e,metalness:.4,roughness:.2}));
+ cab.position.set(0,1.1,-.2);g.add(cab);
+ for(const [wx,wz] of[[-.85,1.45],[.85,1.45],[-.85,-1.45],[.85,-1.45]]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.28,14),new THREE.MeshStandardMaterial({color:0x111111}));
+  w.rotation.z=Math.PI/2;w.position.set(wx,.36,wz);g.add(w);}
+ g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);
+ colliders.push({x,z,hw:rot?2.3:1.1,hd:rot?1.1:2.3});}
+car(-12,8,0xc22233,0);car(12,-2,0x2255aa,0);car(-12,-18,0xeeeeee,0);car(12,22,0x222222,0);
+
+// ---------- wrestling ring (Empire arena) ----------
+const ringPos=new THREE.Vector3(0,0,-34);
+(function ring(){const g=new THREE.Group();
+ const apron=new THREE.Mesh(new THREE.BoxGeometry(9.4,.9,9.4),new THREE.MeshStandardMaterial({color:0x1b2a6b}));
+ apron.position.y=.45;apron.castShadow=apron.receiveShadow=true;g.add(apron);
+ const mat=new THREE.Mesh(new THREE.BoxGeometry(8.4,.14,8.4),new THREE.MeshStandardMaterial({color:0xd8d3c3,roughness:1}));
+ mat.position.y=.97;mat.receiveShadow=true;g.add(mat);
+ const logo=canvasTex(512,512,(c,w,h)=>{c.fillStyle='#d8d3c3';c.fillRect(0,0,w,h);
+  c.strokeStyle='#c22233';c.lineWidth=14;c.beginPath();c.arc(256,256,150,0,7);c.stroke();
+  c.fillStyle='#1b2a6b';c.font='900 54px Arial';c.textAlign='center';
+  c.fillText('EMPIRE',256,245);c.fillText('CITY',256,305);});
+ const top=new THREE.Mesh(new THREE.PlaneGeometry(8.4,8.4),new THREE.MeshStandardMaterial({map:logo}));
+ top.rotation.x=-Math.PI/2;top.rotation.z=Math.PI;top.position.y=1.05;g.add(top);
+ for(const [px,pz] of[[-4.2,-4.2],[4.2,-4.2],[-4.2,4.2],[4.2,4.2]]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,2.2,10),
+   new THREE.MeshStandardMaterial({color:0x888f99,metalness:.8,roughness:.3}));
+  post.position.set(px,1.9,pz);post.castShadow=true;g.add(post);
+  const pad=new THREE.Mesh(new THREE.BoxGeometry(.5,.9,.5),new THREE.MeshStandardMaterial({color:0xc22233}));
+  pad.position.set(px,2.3,pz);g.add(pad);}
+ const ropeCols=[0xc22233,0xffffff,0x2255cc];
+ for(let lvl=0;lvl<3;lvl++){const y=1.75+lvl*.42;
+  for(let side=0;side<4;side++){const len=8.4;
+   const rope=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,len,8),
+    new THREE.MeshStandardMaterial({color:ropeCols[lvl]}));
+   rope.rotation.z=Math.PI/2;
+   if(side===0)rope.position.set(0,y,-4.2); if(side===1)rope.position.set(0,y,4.2);
+   if(side===2){rope.rotation.x=Math.PI/2;rope.rotation.z=0;rope.position.set(-4.2,y,0);}
+   if(side===3){rope.rotation.x=Math.PI/2;rope.rotation.z=0;rope.position.set(4.2,y,0);}
+   g.add(rope);}}
+ g.position.copy(ringPos);scene.add(g);})();
+
+// ---------- MDickie character, part-pivot procedural animation ----------
+let template=null;
+const loader=new GLTFLoader();
+function classify(mesh){mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
+ const cx=(b.min.x+b.max.x)/2, cy=(b.min.y+b.max.y)/2;
+ if(cy>525)return'head'; if(cy>470&&cx<-60)return'armL'; if(cy>470&&cx>60)return'armR';
+ if(cy<345&&cx<0)return'legL'; if(cy<345&&cx>0)return'legR'; return'torso';}
+const PIV={armL:[-62,512,0],armR:[62,512,0],legL:[-34,340,0],legR:[34,340,0],head:[0,535,0],torso:[0,340,0]};
+function makeFighter(colors){
+ const root=new THREE.Group(), body=new THREE.Group(); root.add(body);
+ const parts={}; for(const k in PIV){const p=new THREE.Group();
+  p.position.set(PIV[k][0]*.0027,PIV[k][1]*.0027,PIV[k][2]*.0027);body.add(p);parts[k]=p;}
+ const src=template.clone(true); const meshes=[];
+ src.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ for(const m of meshes){const part=classify(m);const nm=new THREE.Mesh(m.geometry,m.material.clone());
+  nm.castShadow=true; nm.scale.setScalar(.0027);
+  nm.position.set(-PIV[part][0]*.0027,-PIV[part][1]*.0027,-PIV[part][2]*.0027);
+  const matName=(m.material&&m.material.name)||'';
+  if(matName==='L_Bicep')nm.material.color.set(colors.skin);
+  else if(matName==='H_Mop')nm.material.color.set(colors.hair);
+  else if(matName==='R_Thigh')nm.material.color.set(colors.pants);
+  else if(matName==='Hips')nm.material.color.set(colors.shirt);
+  else if(matName==='R_Foot')nm.material.color.set(0x181818);
+  parts[part].add(nm);}
+ // bring T-pose arms down
+ parts.armL.rotation.z= 1.25; parts.armR.rotation.z=-1.25;
+ scene.add(root);
+ return {root,body,parts,colors,hp:100,maxhp:100,st:100,vel:new THREE.Vector3(),vy:0,
+  face:0,state:'idle',t:rand(0,9),atkT:0,hitT:0,downT:0,combo:0,weapon:null,ai:null,name:'FIGHTER',speed:5.2};}
+function pose(f,dt,moving){
+ f.t+=dt;const p=f.parts,sw=moving?Math.sin(f.t*9)*.75:Math.sin(f.t*2)*.06;
+ let aL=1.25,aR=-1.25,axL=sw,axR=-sw,lxL=-sw,lxR=sw,bob=moving?Math.abs(Math.sin(f.t*9))*.07:Math.sin(f.t*2)*.015,lean=moving?.12:0;
+ if(f.state==='strike'){const k=f.atkT/.28;axR=-2.2*Math.sin(Math.min(k,1)*Math.PI);aR=-.3;}
+ if(f.state==='grapple'){const k=f.atkT/.5;axL=axR=-1.25*Math.sin(Math.min(k,1)*Math.PI);aL=1.05;aR=-1.05;lean=.35;}
+ if(f.state==='block'){axL=axR=-1.15;aL=.75;aR=-.75;}
+ if(f.state==='hit'){lean=-.4;axL=axR=.7;}
+ if(f.state==='down'||f.state==='ko'){f.body.rotation.x+=((-Math.PI/2+.12)-f.body.rotation.x)*Math.min(1,dt*7);}
+ else f.body.rotation.x+=(0-f.body.rotation.x)*Math.min(1,dt*9);
+ p.armL.rotation.set(axL,0,aL);p.armR.rotation.set(axR,0,aR);
+ p.legL.rotation.x=lxL;p.legR.rotation.x=lxR;
+ p.torso.rotation.x=lean;p.head.rotation.x=-lean*.6;
+ f.body.position.y=bob;}
+function groundY(x,z){return (Math.abs(x-ringPos.x)<4.6&&Math.abs(z-ringPos.z)<4.6)?1.05:0;}
+function collide(f){for(const c of colliders){const dx=f.root.position.x-c.x,dz=f.root.position.z-c.z;
+ const px=c.hw+.45-Math.abs(dx),pz=c.hd+.45-Math.abs(dz);
+ if(px>0&&pz>0){if(px<pz)f.root.position.x=c.x+Math.sign(dx||1)*(c.hw+.45);
+  else f.root.position.z=c.z+Math.sign(dz||1)*(c.hd+.45);}}
+ f.root.position.x=clamp(f.root.position.x,-68,68);f.root.position.z=clamp(f.root.position.z,-68,68);}
+
+// ---------- moves / weapons data (boss's MDickie JSON) ----------
+let MOVES=['Collar-and-Elbow','Irish Whip','Body Slam','Suplex'],GROUND=['Sleeper Hold','Crossface Clutch','The Boston Crab'],
+ BUCKLE=['Turnbuckle Verdict','Mounted Ten Count'],WEAPONS=[{name:'Steel Chair',damage:100},{name:'Baseball Bat',damage:75}];
+async function loadData(){const get=async(u)=>{try{return await(await fetch(u)).json();}catch(e){return null;}};
+ const m=await get('assets/moves.json'),g=await get('assets/ground_moves.json'),
+ b=await get('assets/buckle_moves.json'),w=await get('assets/weapons.json');
+ if(m&&m.moves)MOVES=m.moves.map(x=>x.name); if(g&&g.moves)GROUND=g.moves.map(x=>x.name);
+ if(b&&b.moves)BUCKLE=b.moves.map(x=>x.name); if(w&&w.weapons)WEAPONS=w.weapons;}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---------- actors ----------
+let player=null;const npcs=[],enemies=[],drops=[],weaponPickups=[];
+const NPC_LOOKS=[{skin:'#8a5a3b',shirt:'#c22233',pants:'#222222',hair:'#111111'},
+ {skin:'#f0c8a0',shirt:'#2255aa',pants:'#5a4a3a',hair:'#c8a03d'},
+ {skin:'#6e452a',shirt:'#12805c',pants:'#333a44',hair:'#000000'},
+ {skin:'#d9a87e',shirt:'#8a2be2',pants:'#1b2a6b',hair:'#7a2a1a'}];
+function spawnNPCs(){for(let i=0;i<5;i++){const f=makeFighter(NPC_LOOKS[i%4]);
+ f.root.position.set(rand(-14,14),0,rand(-22,-2));f.ai={kind:'walk',tx:rand(-15,15),tz:rand(-22,0),wait:0};
+ f.name='CITIZEN';npcs.push(f);}
+ const prom=makeFighter({skin:'#f0c8a0',shirt:'#ffd84d',pants:'#141824',hair:'#cccccc'});
+ prom.root.position.set(-13,0,-6);prom.face=Math.PI/2;prom.ai={kind:'promoter'};prom.name='PROMOTER';npcs.push(prom);}
+function spawnEnemy(x,z,name,hp,look){const f=makeFighter(look||pick(NPC_LOOKS));
+ f.root.position.set(x,groundY(x,z),z);f.hp=f.maxhp=hp;f.name=name;
+ f.ai={kind:'fight',cd:rand(.4,1.2)};enemies.push(f);return f;}
+function makeWeaponPickup(x,z,w){const g=new THREE.Group();
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(.55,.07,.55),new THREE.MeshStandardMaterial({color:0x9aa2ad,metalness:.7,roughness:.35}));
+ seat.position.y=.5;g.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(.55,.6,.07),seat.material);back.position.set(0,.85,-.26);g.add(back);
+ for(const [lx,lz] of[[-.24,-.24],[.24,-.24],[-.24,.24],[.24,.24]]){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,6),seat.material);
+  leg.position.set(lx,.25,lz);g.add(leg);}
+ g.position.set(x,groundY(x,z),z);g.rotation.y=rand(0,6);scene.add(g);
+ weaponPickups.push({g,w,taken:false});}
+function dropLoot(x,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.09,16),
+ new THREE.MeshStandardMaterial({color:0xffd84d,metalness:.8,roughness:.25,emissive:0x664d00}));
+ m.rotation.x=Math.PI/2;m.position.set(x,.45,z);scene.add(m);
+ drops.push({m,amount:Math.round(rand(15,45)),t:0});}
+
+// ---------- UI helpers ----------
+let toastT=null;
+function toast(t){$('toast').textContent=t;$('toast').classList.remove('hidden');
+ clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.add('hidden'),2600);}
+function banner(t,ms=2200){$('banner').textContent=t;setTimeout(()=>{if($('banner').textContent===t)$('banner').textContent='';},ms);}
+function dmgNum(worldPos,text,color='#ffd84d'){const v=worldPos.clone();v.y+=2.1;v.project(camera);
+ const d=document.createElement('div');d.className='dmg';d.textContent=text;d.style.color=color;
+ d.style.left=((v.x*.5+.5)*innerWidth)+'px';d.style.top=((-v.y*.5+.5)*innerHeight)+'px';
+ document.body.appendChild(d);let y=0;const iv=setInterval(()=>{y+=2;d.style.transform=`translateY(${-y}px)`;
+  d.style.opacity=1-y/60;if(y>60){clearInterval(iv);d.remove();}},30);}
+const QUESTS=['Talk to the promoter by the gym. (X)',
+ 'Street brawl: beat the 2 thugs by the diner. (Urban Reign)',
+ 'Report back to the promoter. (X)',
+ 'Ring match: enter the Empire ring and win. (X by the ring)',
+ 'Champion road: beat the next street crew, then defend the ring.'];
+function refreshHUD(){if(!player)return;
+ $('pname').textContent=S.name+'  ·  Lv '+S.level+(S.perk?'  ·  '+S.perk:'');
+ $('hp').style.width=clamp(player.hp/player.maxhp*100,0,100)+'%';
+ $('st').style.width=clamp(player.st,0,100)+'%';
+ $('xp').style.width=clamp(S.xp/(S.level*100)*100,0,100)+'%';
+ $('stats').textContent=`Lv ${S.level} · $${S.money} · Wins ${S.wins} · District ${S.district}`+
+  (player.weapon?' · '+player.weapon.name:'');
+ $('questText').textContent=QUESTS[Math.min(S.quest,QUESTS.length-1)];
+ $('invHeal').textContent='Heal x'+S.heals;}
+function gainXP(n){S.xp+=n;if(S.xp>=S.level*100){S.xp-=S.level*100;S.level++;player.maxhp+=15;player.hp=player.maxhp;
+ banner('LEVEL '+S.level+'!');showPerk();}save();refreshHUD();}
+function skillUp(name){if(Math.random()<.35){S.skills[name]=Math.min(99,S.skills[name]+1);
+ toast(name+' improved to '+S.skills[name]+' (skills grow by use)');save();}}
+function showPerk(){playing=false;$('dialog').classList.remove('hidden');
+ $('dlgName').textContent='LEVEL UP — PICK A PERK';$('dlgText').textContent='Choose how your career grows.';
+ const b=$('dlgBtns');b.innerHTML='';
+ for(const [name,desc,fn] of[['Powerhouse','+25% grapple damage',()=>S.perk='Powerhouse'],
+  ['Striker','+25% strike damage',()=>S.perk='Striker'],['Iron Chin','+30 max health',()=>{S.perk='Iron Chin';player.maxhp+=30;player.hp+=30;}]]){
+  const btn=document.createElement('button');btn.textContent=name+' — '+desc;
+  btn.onclick=()=>{fn();$('dialog').classList.add('hidden');playing=true;save();refreshHUD();};b.appendChild(btn);}}
+
+// ---------- combat ----------
+function nearestEnemy(maxD=3.2){let best=null,bd=maxD;
+ for(const e of enemies){if(e.state==='ko')continue;const d=e.root.position.distanceTo(player.root.position);
+  if(d<bd){bd=d;best=e;}}return best;}
+function hurt(f,dmg,from,launch=0){if(f.state==='ko')return;
+ if(f.state==='block')dmg=Math.round(dmg*.25);
+ f.hp-=dmg;dmgNum(f.root.position,'-'+dmg,f===player?'#ff5566':'#ffd84d');
+ const dir=f.root.position.clone().sub(from.root.position);dir.y=0;dir.normalize();
+ f.vel.add(dir.multiplyScalar(3+dmg*.09)); if(launch)f.vy=launch;
+ if(f.hp<=0){f.hp=0;f.state='ko';f.downT=6;
+  if(f!==player)onKO(f); else onPlayerKO();}
+ else if(dmg>=16||launch){f.state='down';f.downT=1.6;}
+ else{f.state='hit';f.hitT=.32;}
+ refreshHUD();}
+function onKO(e){banner('K.O.!  '+e.name+' IS DOWN');S.wins++;gainXP(45);skillUp('Striking');
+ dropLoot(e.root.position.x,e.root.position.z);
+ if(Math.random()<.6){S.heals++;toast('Looted a heal item');}
+ const alive=enemies.filter(x=>x.state!=='ko').length;
+ if(S.quest===1&&alive===0){S.quest=2;toast('Quest complete — see the promoter');}
+ if(S.quest===3&&alive===0){S.quest=4;S.district++;banner('RING CHAMPION!');gainXP(60);}
+ if(S.quest===4&&alive===0){S.district++;toast('District '+S.district+' — tougher crews coming');}
+ save();refreshHUD();}
+function onPlayerKO(){banner('YOU ARE DOWN…');setTimeout(()=>{player.hp=player.maxhp*.6;player.state='idle';
+ player.root.position.set(0,0,6);player.vel.set(0,0,0);toast('You wake up outside the gym. Heal up and run it back.');
+ refreshHUD();},2200);}
+function playerStrike(){if(!playing||player.atkT>0||player.state==='down'||player.state==='ko')return;
+ if(player.st<8){toast('Out of stamina');return;}
+ player.st-=8;player.state='strike';player.atkT=.3;player.combo=(player.combo+1)%3;
+ const e=nearestEnemy(player.weapon?3.6:3.1);
+ if(e){const base=player.weapon?player.weapon.damage/6:9+S.skills.Striking*.4;
+  const mult=(player.combo===0?1.7:1)*(S.perk==='Striker'?1.25:1);
+  hurt(e,Math.round(base*mult),player,player.combo===0?5.2:0); // 3rd hit = Tekken launcher
+  toast((player.weapon?player.weapon.name+' shot':pick(MOVES))+(player.combo===0?' — LAUNCHER!':''));
+  skillUp('Striking');gainXP(3);}
+ refreshHUD();}
+function playerGrapple(){if(!playing||player.atkT>0||player.state==='down'||player.state==='ko')return;
+ if(player.st<14){toast('Out of stamina');return;}
+ const e=nearestEnemy(3.0);player.state='grapple';player.atkT=.55;player.st-=14;
+ if(e){player.face=Math.atan2(e.root.position.x-player.root.position.x,e.root.position.z-player.root.position.z);
+  if(e.state==='down'){hurt(e,Math.round(15+S.skills.Grappling*.5),player);toast(pick(GROUND)+'!');}
+  else{const inRing=groundY(player.root.position.x,player.root.position.z)>0;
+   hurt(e,Math.round((17+S.skills.Grappling*.5)*(S.perk==='Powerhouse'?1.25:1)),player,3.4);
+   e.vel.multiplyScalar(1.9);toast((inRing&&Math.random()<.4?pick(BUCKLE):pick(MOVES))+'!');}
+  skillUp('Grappling');gainXP(4);}
+ refreshHUD();}
+function playerBlock(){if(!playing)return;player.state='block';player.hitT=.45;}
+function sidestep(dir){if(!playing||player.st<10)return;player.st-=10;
+ const right=new THREE.Vector3(Math.cos(player.face),0,-Math.sin(player.face));
+ player.vel.add(right.multiplyScalar(dir*8));toast('Sidestep');skillUp('Athletics');refreshHUD();}
+function interact(){if(!playing)return;
+ const prom=npcs.find(n=>n.ai&&n.ai.kind==='promoter');
+ if(prom&&prom.root.position.distanceTo(player.root.position)<3.4)return promoterTalk();
+ for(const wp of weaponPickups){if(!wp.taken&&wp.g.position.distanceTo(player.root.position)<2.4){
+  wp.taken=true;wp.g.visible=false;player.weapon=wp.w;toast('Picked up '+wp.w.name+' (dmg '+wp.w.damage+')');
+  refreshHUD();return;}}
+ const dRing=Math.hypot(player.root.position.x-ringPos.x,player.root.position.z-ringPos.z);
+ if(dRing<8&&enemies.filter(e=>e.state!=='ko').length===0)return startRingMatch();
+ if(player.weapon){playerStrike();return;}
+ toast('Nothing here — find the promoter, a weapon, or the ring.');}
+function promoterTalk(){playing=false;$('dialog').classList.remove('hidden');
+ $('dlgName').textContent='PROMOTER "BIG SAL"';
+ const lines={0:'Kid, you got the look. Prove it: two thugs are shaking down my diner. Handle them and I will put you in my ring.',
+  1:'Diner first, kid. Thugs, then glory.',
+  2:'You handled business! Tonight you debut in the Empire ring. Walk in, press X, and do not embarrass me.',
+  3:'Ring is waiting, kid. X by the ropes starts your match.',
+  4:'Champion road never ends. New district, new crews, defend that ring.'};
+ $('dlgText').textContent=lines[Math.min(S.quest,4)];
+ const b=$('dlgBtns');b.innerHTML='';
+ const opts=S.quest===0?[['"I am ready. Point me at them."',()=>{S.quest=1;spawnStreetCrew();}],
+   ['"What is in it for me?"',()=>{S.money+=25;S.quest=1;spawnStreetCrew();toast('Sal slips you $25');}]]
+  :[['"On it."',()=>{}],['"Heal me up first."',()=>{player.hp=player.maxhp;S.heals++;toast('Healed + 1 heal item');}]];
+ for(const [label,fn] of opts){const btn=document.createElement('button');btn.textContent=label;
+  btn.onclick=()=>{fn();$('dialog').classList.add('hidden');playing=true;save();refreshHUD();};b.appendChild(btn);}}
+function spawnStreetCrew(){const n=1+S.district;
+ for(let i=0;i<n;i++)spawnEnemy(-18+rand(-3,3),12+rand(-3,3),'STREET THUG',55+S.district*18);
+ banner('STREET BRAWL!');toast('Beat the crew by the diner');}
+function startRingMatch(){player.root.position.set(0,1.05,-30);player.face=Math.PI;
+ const opp=spawnEnemy(0,-38,'RIVAL "THE WALL"',95+S.district*25,
+  {skin:'#8a5a3b',shirt:'#c22233',pants:'#141824',hair:'#111111'});
+ banner('★ '+S.name+' vs THE WALL ★',3000); // 2K-style entrance presentation
+ toast('Entrance lights up — ring the bell! A strike · B grapple');
+ if(S.quest<3)S.quest=3; refreshHUD();}
+
+// ---------- input ----------
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+ if(e.key===' ')playerStrike(); if(e.key.toLowerCase()==='j')playerStrike();
+ if(e.key.toLowerCase()==='k')playerGrapple(); if(e.key.toLowerCase()==='l')interact();
+ if(e.key.toLowerCase()==='u')playerBlock();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let joyVec={x:0,y:0};
+(function joystick(){const joy=$('joy'),stick=$('stick');let id=null;
+ const set=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+64),dy=e.clientY-(r.top+64);
+  const m=Math.hypot(dx,dy);if(m>44){dx*=44/m;dy*=44/m;}
+  stick.style.left=(39+dx)+'px';stick.style.top=(39+dy)+'px';joyVec={x:dx/44,y:dy/44};};
+ joy.addEventListener('pointerdown',e=>{id=e.pointerId;joy.setPointerCapture(id);set(e);});
+ joy.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e);});
+ const end=e=>{if(e.pointerId===id){id=null;joyVec={x:0,y:0};stick.style.left='39px';stick.style.top='39px';}};
+ joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);})();
+let camYaw=0,camPitch=.42,dragging=null;
+renderer.domElement.addEventListener('pointerdown',e=>dragging={x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-dragging.x)*.006;
+ camPitch=clamp(camPitch+(e.clientY-dragging.y)*.004,.12,1.1);dragging={x:e.clientX,y:e.clientY};}});
+addEventListener('pointerup',()=>dragging=null);
+$('bA').addEventListener('pointerdown',e=>{e.preventDefault();playerStrike();});
+$('bB').addEventListener('pointerdown',e=>{e.preventDefault();playerGrapple();});
+$('bX').addEventListener('pointerdown',e=>{e.preventDefault();interact();});
+$('bY').addEventListener('pointerdown',e=>{e.preventDefault();
+ if(Math.abs(joyVec.x)>.4)sidestep(Math.sign(joyVec.x));else playerBlock();});
+$('invHeal').onclick=()=>{if(S.heals>0&&player.hp<player.maxhp){S.heals--;
+ player.hp=Math.min(player.maxhp,player.hp+45);toast('Healed +45');save();refreshHUD();}
+ else toast(S.heals?'Already full health':'No heal items — loot rivals');};
+$('invSave').onclick=()=>{save();toast('Career saved');};
+$('invJournal').onclick=()=>{playing=false;$('journal').classList.remove('hidden');
+ $('journalBody').innerHTML=`<p><b>${S.name}</b> · Level ${S.level} · $${S.money} · Wins ${S.wins} · District ${S.district}</p>
+ <p>Skills (grow by use): Striking ${S.skills.Striking} · Grappling ${S.skills.Grappling} · Athletics ${S.skills.Athletics}</p>
+ <p>Perk: ${S.perk||'none yet — level up'}</p><p>Quest: ${QUESTS[Math.min(S.quest,4)]}</p>
+ <p>Inventory: Heal x${S.heals}${player.weapon?' · '+player.weapon.name:''}</p>`;};
+$('journalClose').onclick=()=>{$('journal').classList.add('hidden');playing=true;};
+
+// ---------- customize ----------
+const PALETTES={skin:['#f0c8a0','#d9a87e','#b07a4f','#8a5a3b','#6e452a','#4a2e1c'],
+ shirt:['#22242e','#c22233','#2255aa','#12805c','#ffd84d','#8a2be2','#ffffff','#ff7a1a'],
+ pants:['#3d527a','#141824','#5a4a3a','#12805c','#c22233','#888f99'],
+ hair:['#111111','#52381f','#c8a03d','#7a2a1a','#cccccc','#2255aa']};
+function buildSwatches(){const map={swSkin:'skin',swShirt:'shirt',swPants:'pants',swHair:'hair'};
+ for(const id in map){const el=$(id);el.innerHTML='';
+  for(const c of PALETTES[map[id]]){const s=document.createElement('span');s.className='sw';
+   s.style.background=c;s.onclick=()=>{S[map[id]]=c;applyColors();save();};el.appendChild(s);}}}
+function applyColors(){if(!player)return;
+ player.root.traverse(o=>{if(o.isMesh){const n=o.material.name;
+  if(n==='L_Bicep')o.material.color.set(S.skin); else if(n==='H_Mop')o.material.color.set(S.hair);
+  else if(n==='R_Thigh')o.material.color.set(S.pants); else if(n==='Hips')o.material.color.set(S.shirt);}});}
+
+// ---------- flow ----------
+function startGame(){mode='play';playing=true;
+ $('menu').classList.add('hidden');$('custom').classList.add('hidden');
+ for(const id of['hud','joy','btns','inv'])$(id).classList.remove('hidden');
+ S.name=($('nameIn').value||'HERO').toUpperCase();applyColors();save();refreshHUD();
+ banner('WRESTLING EMPIRE CITY');toast(QUESTS[Math.min(S.quest,4)]);}
+$('cardPlay').onclick=startGame;
+$('cardContinue').onclick=()=>{toast('Career loaded — Lv '+S.level);startGame();};
+$('cardCustom').onclick=()=>{$('menu').classList.add('hidden');$('custom').classList.remove('hidden');mode='custom';};
+$('customBack').onclick=()=>{$('custom').classList.add('hidden');$('menu').classList.remove('hidden');mode='menu';};
+$('customDone').onclick=startGame;
+$('cardHow').onclick=()=>{$('how').classList.remove('hidden');};
+$('howBack').onclick=()=>{$('how').classList.add('hidden');};
+
+// ---------- main loop ----------
+const clock=new THREE.Clock();
+function updateFighter(f,dt,isPlayer){
+ if(f.atkT>0){f.atkT-=dt;if(f.atkT<=0&&(f.state==='strike'||f.state==='grapple'))f.state='idle';}
+ if(f.hitT>0){f.hitT-=dt;if(f.hitT<=0&&(f.state==='hit'||f.state==='block'))f.state='idle';}
+ if(f.state==='down'||f.state==='ko'){f.downT-=dt;
+  if(f.downT<=0&&f.state==='down')f.state='idle';}
+ // physics: knockback velocity, gravity, ground
+ f.root.position.x+=f.vel.x*dt;f.root.position.z+=f.vel.z*dt;
+ f.vel.multiplyScalar(Math.max(0,1-dt*5));
+ const gy=groundY(f.root.position.x,f.root.position.z);
+ if(f.root.position.y>gy||f.vy>0){f.vy-=18*dt;f.root.position.y+=f.vy*dt;
+  if(f.root.position.y<=gy){f.root.position.y=gy;f.vy=0;
+   if(f.state!=='ko'&&f.state!=='down'&&f.vel.length()>4){f.state='down';f.downT=1.2;}}}
+ else f.root.position.y=gy;
+ collide(f);
+ f.root.rotation.y=f.face;
+ if(isPlayer)f.st=clamp(f.st+dt*11,0,100);
+}
+function enemyAI(e,dt){if(e.state==='ko'||e.state==='down'||e.state==='hit')return;
+ const d=e.root.position.distanceTo(player.root.position);
+ e.face=Math.atan2(player.root.position.x-e.root.position.x,player.root.position.z-e.root.position.z);
+ e.ai.cd-=dt;let moving=false;
+ if(d>2.1){e.root.position.x+=Math.sin(e.face)*3.4*dt;e.root.position.z+=Math.cos(e.face)*3.4*dt;moving=true;}
+ else if(e.ai.cd<=0){e.ai.cd=rand(.8,1.7);const r=Math.random();
+  if(r<.55){e.state='strike';e.atkT=.3;setTimeout(()=>{if(e.state!=='ko'&&
+    e.root.position.distanceTo(player.root.position)<3.2)hurt(player,Math.round(rand(6,12)),e);},140);}
+  else if(r<.8){e.state='grapple';e.atkT=.55;setTimeout(()=>{if(e.state!=='ko'&&
+    e.root.position.distanceTo(player.root.position)<3.0)hurt(player,Math.round(rand(10,17)),e,2.6);},220);}
+  else{e.state='block';e.hitT=.6;}}
+ pose(e,dt,moving);}
+function npcAI(n,dt){if(n.ai.kind==='promoter'){pose(n,dt,false);return;}
+ n.ai.wait-=dt;let moving=false;
+ const dx=n.ai.tx-n.root.position.x,dz=n.ai.tz-n.root.position.z,d=Math.hypot(dx,dz);
+ if(d<1){if(n.ai.wait<=0){n.ai.tx=rand(-15,15);n.ai.tz=rand(-22,0);n.ai.wait=rand(1,4);}}
+ else if(n.ai.wait<=0){n.face=Math.atan2(dx,dz);
+  n.root.position.x+=Math.sin(n.face)*1.7*dt;n.root.position.z+=Math.cos(n.face)*1.7*dt;moving=true;}
+ pose(n,dt,moving);}
+function contextLabels(){if(!player)return;
+ const prom=npcs.find(n=>n.ai&&n.ai.kind==='promoter');
+ let x='Weapon';
+ if(prom&&prom.root.position.distanceTo(player.root.position)<3.4)x='Talk';
+ else if(weaponPickups.some(w=>!w.taken&&w.g.position.distanceTo(player.root.position)<2.4))x='Pick Up';
+ else if(Math.hypot(player.root.position.x-ringPos.x,player.root.position.z-ringPos.z)<8)x='Ring Match';
+ else if(player.weapon)x='Swing';
+ $('bX').innerHTML='X<br><span>'+x+'</span>';
+ const e=nearestEnemy(3.2);
+ $('bB').innerHTML='B<br><span>'+(e&&e.state==='down'?'Ground Hold':'Grapple')+'</span>';}
+let labelT=0;
+function animate(){requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.05);
+ if(player){
+  let mx=joyVec.x,mz=joyVec.y;
+  if(keys['w']||keys['arrowup'])mz-=1; if(keys['s']||keys['arrowdown'])mz+=1;
+  if(keys['a']||keys['arrowleft'])mx-=1; if(keys['d']||keys['arrowright'])mx+=1;
+  const moving=playing&&(Math.abs(mx)>.12||Math.abs(mz)>.12)&&
+   player.state!=='down'&&player.state!=='ko';
+  if(moving){const ang=Math.atan2(mx,-mz)+camYaw;
+   const run=(keys['shift'])?1.45:1;
+   player.face=ang;
+   player.root.position.x+=Math.sin(ang)*player.speed*run*dt;
+   player.root.position.z+=Math.cos(ang)*player.speed*run*dt;
+   if(run>1)skillUp('Athletics');}
+  updateFighter(player,dt,true);pose(player,dt,moving);
+  for(const e of enemies){if(playing)enemyAI(e,dt);updateFighter(e,dt,false);
+   if(!playing)pose(e,dt,false);}
+  for(const n of npcs){npcAI(n,dt);updateFighter(n,dt,false);}
+  for(const p of props){p.m.position.x+=p.vx*dt;p.m.position.z+=p.vz*dt;
+   p.vx*=Math.max(0,1-dt*4);p.vz*=Math.max(0,1-dt*4);
+   const d=p.m.position.distanceTo(player.root.position);
+   if(d<p.r+.5&&playing){p.vx+=Math.sin(player.face)*4;p.vz+=Math.cos(player.face)*4;
+    p.m.rotation.x+=dt*3;}}
+  for(let i=drops.length-1;i>=0;i--){const dr=drops[i];dr.t+=dt;
+   dr.m.rotation.z+=dt*4;dr.m.position.y=.45+Math.sin(dr.t*5)*.12;
+   if(playing&&dr.m.position.distanceTo(player.root.position)<1.6){
+    S.money+=dr.amount;toast('+$'+dr.amount+' loot');scene.remove(dr.m);drops.splice(i,1);
+    save();refreshHUD();}}
+  labelT-=dt;if(labelT<=0){labelT=.25;contextLabels();refreshHUD();}
+  // camera
+  const target=player.root.position.clone();target.y+=1.6;
+  if(mode==='menu'||mode==='custom'){
+   const a=performance.now()*.00025;
+   camera.position.set(player.root.position.x+Math.sin(a)*6.8,2.6,player.root.position.z+Math.cos(a)*6.8);
+   camera.lookAt(target);
+  }else{
+   const dist=8.5;
+   camera.position.set(target.x-Math.sin(camYaw)*Math.cos(camPitch)*dist,
+    target.y+Math.sin(camPitch)*dist,target.z-Math.cos(camYaw)*Math.cos(camPitch)*dist);
+   camera.lookAt(target);}
+ }
+ renderer.render(scene,camera);}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+// ---------- boot ----------
+(async()=>{await loadData();
+ const gltf=await loader.loadAsync('assets/mdickie.glb');template=gltf.scene;
+ player=makeFighter(S);player.root.position.set(0,0,-16);player.face=Math.PI;
+ $('nameIn').value=S.name;buildSwatches();applyColors();
+ spawnNPCs();
+ makeWeaponPickup(4,-10,WEAPONS.find(w=>/chair/i.test(w.name))||WEAPONS[0]);
+ makeWeaponPickup(-16,10,WEAPONS.find(w=>/bat/i.test(w.name))||WEAPONS[1]);
+ makeWeaponPickup(3,-28,WEAPONS.find(w=>/pipe/i.test(w.name))||WEAPONS[2]);
+ $('loadMsg').textContent='Fighter ready — tap PLAY';
+ window.__game={get player(){return player},enemies,S,startGame,playerStrike,playerGrapple,
+  interact,spawnStreetCrew,startRingMatch,scene,camera};
+ const q=new URLSearchParams(location.search);
+ if(q.get('auto')==='city'){startGame();player.root.position.set(0,0,2);player.face=Math.PI;camYaw=Math.PI;}
+ if(q.get('auto')==='combat'){startGame();S.quest=3;startRingMatch();
+  setTimeout(()=>{player.root.position.set(0,1.05,-35.6);player.face=Math.PI;camYaw=Math.PI;
+   playerStrike();},600);}
+ if(q.get('auto')==='street'){startGame();S.quest=1;spawnStreetCrew();
+  player.root.position.set(-15,0,12);player.face=-Math.PI/2;camYaw=-Math.PI/2;
+  setTimeout(playerStrike,700);}
+ animate();})().catch(e=>{$('loadMsg').textContent='Load error: '+e.message;console.error(e);});
+</script></body></html>
