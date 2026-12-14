@@ -7,3 +7,8 @@
 - Physics (knockback, gravity, collision, props) — lightweight in-game solver chosen for
   phone speed and reliable loading; Rapier was the planned pull-in and can replace it later
 - No KayKit assets (banned by boss order)
+- Meshopt decoder — MIT License (meshoptimizer, Arseny Kapoulkine), vendored
+- Base fighter model + 175-joint skeleton — boss's ATLAS_VANCE_rigged from his
+  repos (WWE 2K26 universal rig), used per boss order 2026-12-14
+- Combat clips — boss's own clip library (AKI/GEN captures) converted to
+  canonical pose format for this project
