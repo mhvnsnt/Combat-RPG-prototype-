@@ -184,6 +184,41 @@ function hitPose(st,seed,t,zone){const P=stancePose(st,seed,t,false);
  if(zone==='body'){P.chest[1]-=.12;P.head[1]-=.16;P.haL=[.16,1.05,.3];P.haR=[-.16,1.05,.3];}
  if(zone==='leg'){P.pelvis[1]-=.14;P.knL[2]+=.12;}
  return P;}
+// ---------- gait: distance-driven phase so the planted foot matches root speed ----------
+// natural = root speed (m/s) at which the clip plays 1 clip-second per game-second
+// with zero foot-skate (calibrated in-engine, see PROOF.md). Phase advances by
+// distance travelled / natural, never by wall-clock alone.
+const GAIT={walk:{natural:1.40,strideL:1.25,strideR:1.25},run:{natural:.95,strideL:1.44,strideR:1.03},pelvisDrop:.06};
+function gaitPose(f,dt,speed){
+ const clipName=speed>3.6?'run':'walk',g=GAIT[clipName],clip=CLIPS[clipName];
+ f.gaitPhase=((f.gaitPhase||0)+dt*speed/g.natural)%(clip?clip.dur:2);
+ const cp=clipPose(clipName,f.gaitPhase),st=stancePose(f.st,f.seed,f.t,true);
+ if(!cp)return st;
+ const P=blendPose(st,cp,.72);
+ // clip pelvis is a normalized constant 1.05m; blending up to it put foot targets
+ // beyond leg reach. Keep the style's hip height with a small athletic drop.
+ P.pelvis[1]=Math.min(P.pelvis[1],f.st.hipH*f.seed.hipMul-GAIT.pelvisDrop);
+ P.ftL[2]*=g.strideL;P.knL[2]*=g.strideL;P.ftR[2]*=g.strideR;P.knR[2]*=g.strideR; // stride length per foot (clips are asymmetric)
+ // clip foot-height offsets are asymmetric (run R stance floats ~3cm); settle both to the mat
+ P.ftL[1]=Math.max(.015,P.ftL[1]-.025);P.ftR[1]=Math.max(.015,P.ftR[1]-.025);
+ return P;}
+// ---------- chair prop (built in code, follows the wrist bone) ----------
+function buildChair(){
+ const chair=new THREE.Group();
+ const steel=new THREE.MeshStandardMaterial({color:0x9aa3ad,metalness:.85,roughness:.35});
+ const pad=new THREE.MeshStandardMaterial({color:0x2456a6,roughness:.7});
+ const box=(w,h,d,x,y,z,m)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||pad);
+  q.position.set(x,y,z);q.castShadow=true;chair.add(q);return q;};
+ const leg=(x,z,tilt)=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.46,8),steel);
+  q.position.set(x,-.62,z);q.rotation.x=tilt;q.castShadow=true;chair.add(q);};
+ box(.44,.40,.035,0,-.20,-.20);          // backrest panel (top rail at grip origin)
+ box(.44,.045,.42,0,-.42,0);             // seat
+ box(.46,.035,.035,0,-.015,-.20,steel);  // top rail through the fist
+ leg(-.19,.17,.10);leg(.19,.17,.10);     // front legs
+ leg(-.19,-.19,-.06);leg(.19,-.19,-.06);// back legs
+ box(.40,.03,.03,0,-.72,.19,steel);      // front rung
+ chair.visible=false;
+ return chair;}
 
 // ---------- base fighter on the real 175-joint skeleton ----------
 let template=null,boneNames=[];
@@ -211,10 +246,15 @@ class Fighter{
     for(const m of mats){if(m.color)m.color.multiply(new THREE.Color(tint));}}});
   this.skelHelper=new THREE.SkeletonHelper(this.body);this.skelHelper.visible=false;scene.add(this.skelHelper);
   this.face=0;this.hp=100;this.maxhp=100;this.stam=100;this.state='idle';this.t=rnd()*9;
-  this.action=null;this.comboStep=0;this.downT=0;this.vel=new THREE.Vector3();this.vy=0;this.weapon=null;
+  this.action=null;this.comboStep=0;this.downT=0;this.vel=new THREE.Vector3();this.vy=0;
+  this.weapon=styleKey==='brawler'?'chair':null; // brawler weapon affinity
+  this.gaitPhase=0;this.speedNow=0;this.moving=false;
+  this.chair=buildChair();
+  if(this.bones['J_Wrist_R'])this.bones['J_Wrist_R'].add(this.chair);
   this.aiCd=1;this.blocking=false;this.lastPose=null;this.poseErr=0;this.limitViol=0;this.footSkate=0;
   scene.add(this.root);}
- setStyle(k){this.styleKey=k;this.st=STYLES[k];}
+ setStyle(k){this.styleKey=k;this.st=STYLES[k];this.weapon=k==='brawler'?'chair':null;
+  if(this.chair)this.chair.visible=false;}
  reseed(n){const rnd=mulberry(n);this.seed={num:n,widthMul:.92+rnd()*.16,guardMul:.94+rnd()*.12,hipMul:.97+rnd()*.06,
   speedMul:.92+rnd()*.16,powerMul:.92+rnd()*.16,bounceMul:.8+rnd()*.5,comboBias:rnd()};}
  resetBones(){for(const n in this.bones){this.bones[n].quaternion.copy(this.rest[n].q);this.bones[n].position.copy(this.rest[n].p);}}
@@ -237,7 +277,7 @@ class Fighter{
   const ep=this.boneWorld(endName,new THREE.Vector3());
   const L1=rp.distanceTo(mp),L2=mp.distanceTo(ep);
   let d=rp.distanceTo(target);const maxD=(L1+L2)*.995;
-  if(d>maxD){target.copy(rp).add(target.clone().sub(rp).multiplyScalar(maxD/d));d=maxD;}
+  if(d>maxD){target.sub(rp).multiplyScalar(maxD/d).add(rp);d=maxD;} // clamp along reach line (old copy(rp) aliased target to rp: leg folded to hip)
   const a=(L1*L1-L2*L2+d*d)/(2*d),h=Math.sqrt(Math.max(0,L1*L1-a*a));
   const dir=target.clone().sub(rp).normalize();
   const pole=this.root.localToWorld(poleLocal.clone());
@@ -355,17 +395,17 @@ function aiThink(f,opp,dt){
  f.aiCd-=dt;const d=dist(f,opp);faceToward(f,opp);
  const ai=f.st.ai;
  if(d>f.st.strikeRange*.82){ // approach with style strafe
-  const sp=f.st.moveSpeed*dt,strafe=Math.sin(f.t*1.7)*ai.strafe;
+  const sp=f.st.moveSpeed*dt,strafe=Math.sin(f.t*1.7)*ai.strafe;f.speedNow=f.st.moveSpeed;
   f.root.position.x+=(Math.sin(f.face)+Math.cos(f.face)*strafe*.5)*sp;
   f.root.position.z+=(Math.cos(f.face)-Math.sin(f.face)*strafe*.5)*sp;
   f.moving=true;return;}
- f.moving=false;
+ f.moving=false;f.speedNow=0;
  if(f.aiCd>0)return;
  f.aiCd=.3+Math.random()*.55;
  const r=Math.random();
  if(r<ai.block*.35){f.blocking=true;f.blockT=.55;return;}
  const pick=r<ai.strike?f.st.combo[Math.floor(Math.random()*3)]:
-   r<ai.strike+ai.grapple?(f.styleKey==='wrestler'?'suplex':'tieup'):f.st.heavy;
+   r<ai.strike+ai.grapple?(f.styleKey==='wrestler'?'suplex':'tieup'):(f.weapon?'weapon':f.st.heavy);
  startAction(f,opp,pick);}
 function updateFighter(f,opp,dt){
  f.t+=dt;f.stam=clamp(f.stam+dt*13,0,100);
@@ -402,9 +442,9 @@ function updateFighter(f,opp,dt){
   if(f.hitT<=0)f.state='idle';
  } else if(f.blocking){P=blockPose(f.st,f.seed,f.t);}
  else if(f.moving){
-  const cp=clipPose(f.st.moveSpeed>3.6?'run':'walk',(f.t*1.15)%(CLIPS.walk?CLIPS.walk.dur:2));
-  P=cp?blendPose(stancePose(f.st,f.seed,f.t,true),cp,.72):stancePose(f.st,f.seed,f.t,true);
+  P=gaitPose(f,dt,f.speedNow||f.st.moveSpeed);
  } else P=stancePose(f.st,f.seed,f.t,false);
+ if(f.chair)f.chair.visible=!!(f.action&&f.action.name==='weapon');
  f.applyPose(P);
 }
 
@@ -451,7 +491,8 @@ function resetFighters(){
   f.root.position.set(x,RING_Y,0);f.face=face;f.root.visible=true;}
  camYaw=Math.PI/2;refreshHUD();}
 function startMode(m){
- clearLineup();if(player)player.skelHelper.visible=skelOn;if(enemy)enemy.skelHelper.visible=skelOn;mode=m;playing=(m==='fight'||m==='aivai');
+ clearLineup();for(const f of[player,enemy])if(f&&f.chair)f.chair.visible=false;
+ if(player)player.skelHelper.visible=skelOn;if(enemy)enemy.skelHelper.visible=skelOn;mode=m;playing=(m==='fight'||m==='aivai');
  if(m==='fight'||m==='aivai'){skelOn=false;$('btnSkel').textContent='SKELETON: OFF';resetFighters();showGameUI(true);$('nums').classList.add('hidden');
   banner(player.st.name+' vs '+enemy.st.name);toast('A strike · B grapple · X heavy · Y block/sidestep');}
  if(m==='styles'){showGameUI(true);$('joy').classList.add('hidden');$('btns').classList.add('hidden');
@@ -495,8 +536,9 @@ function animate(){requestAnimationFrame(animate);
    if(keys['a']||keys['arrowleft'])mx-=1;if(keys['d']||keys['arrowright'])mx+=1;
    const moving=(Math.abs(mx)>.14||Math.abs(mz)>.14)&&player.state!=='down'&&player.state!=='ko'&&!player.action;
    player.moving=moving;
+   player.speedNow=moving?player.st.moveSpeed*(keys['shift']?1.4:1):0;
    if(moving){const ang=inputAngle(mx,mz,camYaw);player.face=ang;
-    const sp=player.st.moveSpeed*(keys['shift']?1.4:1)*dt;
+    const sp=player.speedNow*dt;
     player.root.position.x+=Math.sin(ang)*sp;player.root.position.z+=Math.cos(ang)*sp;}
    aiThink(enemy,player,dt);
   } else if(mode==='aivai'&&playing){aiThink(player,enemy,dt);aiThink(enemy,player,dt);}
@@ -540,7 +582,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  enemy.root.position.set(1.1,RING_Y,0);enemy.face=-Math.PI/2;
  window.__bootDone=true;$('loadMsg').textContent='Base fighter ready — 175 joints · pick a mode';
  window.__lab={get player(){return player},get enemy(){return enemy},get mode(){return mode},
-  STYLES,ACTIONS,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
+  STYLES,ACTIONS,GAIT,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
   setCamYaw(v){camYaw=v},get camYaw(){return camYaw},boneNames,
   setStyles(p,e){selP=p;selE=e;}};
  const q=new URLSearchParams(location.search);
