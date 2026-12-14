@@ -1,0 +1,1417 @@
+{
+ "format": "fighter-mapping-bridge/1",
+ "sourceSkeleton": "WWE 2K26 universal rig (ATLAS_VANCE_rigged.glb)",
+ "jointCount": 175,
+ "rule": "source bones keep source names; canonical roles in the middle; never rename bones to match clips",
+ "categories": {
+  "prop": 9,
+  "core-secondary": 3,
+  "ik-target": 2,
+  "core": 25,
+  "face": 6,
+  "helper": 82,
+  "finger": 48
+ },
+ "joints": [
+  {
+   "joint": "vector",
+   "parent": null,
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Root",
+   "parent": "Scene",
+   "category": "core-secondary",
+   "canonicalRole": null,
+   "drive": "follows parent chain",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Dock",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Opponent",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Cam_Offset",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Cam1",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Cam1_fov",
+   "parent": "J_Cam1",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Cam2",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Cam2_fov",
+   "parent": "J_Cam2",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_FootIK_R",
+   "parent": "J_Root",
+   "category": "ik-target",
+   "canonicalRole": null,
+   "drive": "foot IK target joint: held, solver uses canonical ftL/ftR",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_FootIK_L",
+   "parent": "J_Root",
+   "category": "ik-target",
+   "canonicalRole": null,
+   "drive": "foot IK target joint: held, solver uses canonical ftL/ftR",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_anim_origin",
+   "parent": "J_Root",
+   "category": "prop",
+   "canonicalRole": null,
+   "drive": "2K26 camera/opponent/dock prop joint: held at rest",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Hips",
+   "parent": "J_Root",
+   "category": "core",
+   "canonicalRole": "pelvis",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Pelvis"
+  },
+  {
+   "joint": "J_Spine1",
+   "parent": "J_Hips",
+   "category": "core",
+   "canonicalRole": "spineLow",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Spine0"
+  },
+  {
+   "joint": "J_Spine2",
+   "parent": "J_Spine1",
+   "category": "core",
+   "canonicalRole": "spineMid",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Spine1"
+  },
+  {
+   "joint": "J_Chest",
+   "parent": "J_Spine2",
+   "category": "core",
+   "canonicalRole": "chest",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Spine2"
+  },
+  {
+   "joint": "J_Neck",
+   "parent": "J_Chest",
+   "category": "core",
+   "canonicalRole": "neck",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Neck_1"
+  },
+  {
+   "joint": "J_Head",
+   "parent": "J_Neck",
+   "category": "core",
+   "canonicalRole": "head",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_Head"
+  },
+  {
+   "joint": "J_Jaw",
+   "parent": "J_Head",
+   "category": "core",
+   "canonicalRole": "jaw",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Tongue1",
+   "parent": "J_Jaw",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Tongue2",
+   "parent": "J_Tongue1",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Tongue3",
+   "parent": "J_Tongue2",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Tongue4",
+   "parent": "J_Tongue3",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_lowerTeeth",
+   "parent": "J_Jaw",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Eye_L",
+   "parent": "J_Head",
+   "category": "core",
+   "canonicalRole": "eyeL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Eye_R",
+   "parent": "J_Head",
+   "category": "core",
+   "canonicalRole": "eyeR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Neck_L_2",
+   "parent": "J_Head",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Neck_R_2",
+   "parent": "J_Head",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_upperTeeth",
+   "parent": "J_Head",
+   "category": "face",
+   "canonicalRole": null,
+   "drive": "facial: follows head",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Neck_tw",
+   "parent": "J_Neck",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Trap_L",
+   "parent": "J_Neck",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Trap_R",
+   "parent": "J_Neck",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Clavicle_L",
+   "parent": "J_Chest",
+   "category": "core",
+   "canonicalRole": "clavL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Clavicle"
+  },
+  {
+   "joint": "J_Shoulder_L",
+   "parent": "J_Clavicle_L",
+   "category": "core",
+   "canonicalRole": "shL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_UpperArm"
+  },
+  {
+   "joint": "J_Elbow_L",
+   "parent": "J_Shoulder_L",
+   "category": "core",
+   "canonicalRole": "elL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Forearm"
+  },
+  {
+   "joint": "J_Wrist_L",
+   "parent": "J_Elbow_L",
+   "category": "core",
+   "canonicalRole": "haL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Hand"
+  },
+  {
+   "joint": "J_IndexF0_L",
+   "parent": "J_Wrist_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF1_L",
+   "parent": "J_IndexF0_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF2_L",
+   "parent": "J_IndexF1_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF3_L",
+   "parent": "J_IndexF2_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF3_L_stub",
+   "parent": "J_IndexF3_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF0_L",
+   "parent": "J_Wrist_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF1_L",
+   "parent": "J_PinkyF0_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF2_L",
+   "parent": "J_PinkyF1_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF3_L",
+   "parent": "J_PinkyF2_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF3_L_stub",
+   "parent": "J_PinkyF3_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF0_L",
+   "parent": "J_Wrist_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF1_L",
+   "parent": "J_MiddleF0_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF2_L",
+   "parent": "J_MiddleF1_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF3_L",
+   "parent": "J_MiddleF2_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF3_L_stub",
+   "parent": "J_MiddleF3_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF0_L",
+   "parent": "J_Wrist_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF1_L",
+   "parent": "J_RingF0_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF2_L",
+   "parent": "J_RingF1_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF3_L",
+   "parent": "J_RingF2_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF3_L_stub",
+   "parent": "J_RingF3_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF1_L",
+   "parent": "J_Wrist_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF2_L",
+   "parent": "J_ThumbF1_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF3_L",
+   "parent": "J_ThumbF2_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF3_L_stub",
+   "parent": "J_ThumbF3_L",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Elbow_L_tw01",
+   "parent": "J_Elbow_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Elbow_L_tw02",
+   "parent": "J_Elbow_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Ebw_Out_L",
+   "parent": "J_Shoulder_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Bicep_L_1",
+   "parent": "J_Shoulder_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Delt_L_1",
+   "parent": "J_Shoulder_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Delt_L_2",
+   "parent": "J_Shoulder_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Shld_Pad_L",
+   "parent": "J_Clavicle_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Clavicle_R",
+   "parent": "J_Chest",
+   "category": "core",
+   "canonicalRole": "clavR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Clavicle"
+  },
+  {
+   "joint": "J_Shoulder_R",
+   "parent": "J_Clavicle_R",
+   "category": "core",
+   "canonicalRole": "shR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_UpperArm"
+  },
+  {
+   "joint": "J_Elbow_R",
+   "parent": "J_Shoulder_R",
+   "category": "core",
+   "canonicalRole": "elR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Forearm"
+  },
+  {
+   "joint": "J_Wrist_R",
+   "parent": "J_Elbow_R",
+   "category": "core",
+   "canonicalRole": "haR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Hand"
+  },
+  {
+   "joint": "J_MiddleF0_R",
+   "parent": "J_Wrist_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF1_R",
+   "parent": "J_MiddleF0_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF2_R",
+   "parent": "J_MiddleF1_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF3_R",
+   "parent": "J_MiddleF2_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_MiddleF3_R_stub",
+   "parent": "J_MiddleF3_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF0_R",
+   "parent": "J_Wrist_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF1_R",
+   "parent": "J_IndexF0_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF2_R",
+   "parent": "J_IndexF1_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF3_R",
+   "parent": "J_IndexF2_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_IndexF3_R_stub",
+   "parent": "J_IndexF3_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF0_R",
+   "parent": "J_Wrist_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF1_R",
+   "parent": "J_RingF0_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF2_R",
+   "parent": "J_RingF1_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF3_R",
+   "parent": "J_RingF2_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_RingF3_R_stub",
+   "parent": "J_RingF3_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF0_R",
+   "parent": "J_Wrist_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF1_R",
+   "parent": "J_PinkyF0_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF2_R",
+   "parent": "J_PinkyF1_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF3_R",
+   "parent": "J_PinkyF2_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_PinkyF3_R_stub",
+   "parent": "J_PinkyF3_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF1_R",
+   "parent": "J_Wrist_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF2_R",
+   "parent": "J_ThumbF1_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF3_R",
+   "parent": "J_ThumbF2_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_ThumbF3_R_stub",
+   "parent": "J_ThumbF3_R",
+   "category": "finger",
+   "canonicalRole": null,
+   "drive": "procedural curl (fist/open by state)",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Elbow_R_tw01",
+   "parent": "J_Elbow_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Elbow_R_tw02",
+   "parent": "J_Elbow_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Ebw_Out_R",
+   "parent": "J_Shoulder_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Bicep_R_1",
+   "parent": "J_Shoulder_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Delt_R_1",
+   "parent": "J_Shoulder_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Delt_R_2",
+   "parent": "J_Shoulder_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Shld_Pad_R",
+   "parent": "J_Clavicle_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_Jig_L",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_Jig_R",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_Jig_L",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_Jig_R",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_1",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_1",
+   "parent": "J_Collar_RBF_1",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_2",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_2",
+   "parent": "J_Collar_RBF_2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_3",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_3",
+   "parent": "J_Collar_RBF_3",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_4",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_4",
+   "parent": "J_Collar_RBF_4",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_5",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_5",
+   "parent": "J_Collar_RBF_5",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_6",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_6",
+   "parent": "J_Collar_RBF_6",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_7",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_7",
+   "parent": "J_Collar_RBF_7",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Collar_RBF_8",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "collar RBF helper: follows chest/clavicle",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Collar_RBF_8",
+   "parent": "J_Collar_RBF_8",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_L_1",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_L_2",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_L_3",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_R_1",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_R_2",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Pec_R_3",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Neck_L_1",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Neck_R_1",
+   "parent": "J_Chest",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_L_1",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_L_2",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_L_3",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_R_1",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_R_2",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Lat_R_3",
+   "parent": "J_Spine2",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Gut_Jig_C",
+   "parent": "J_Spine1",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Gut_Jig_L",
+   "parent": "J_Spine1",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Gut_Jig_R",
+   "parent": "J_Spine1",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_C_L",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_C_R",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Leg_L",
+   "parent": "J_Hips",
+   "category": "core",
+   "canonicalRole": "hipL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Thigh"
+  },
+  {
+   "joint": "J_Knee_L",
+   "parent": "J_Leg_L",
+   "category": "core",
+   "canonicalRole": "knL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Calf"
+  },
+  {
+   "joint": "J_Foot_L",
+   "parent": "J_Knee_L",
+   "category": "core",
+   "canonicalRole": "ftL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Foot"
+  },
+  {
+   "joint": "J_Toe_L",
+   "parent": "J_Foot_L",
+   "category": "core",
+   "canonicalRole": "toeL",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_L_Toe0"
+  },
+  {
+   "joint": "J_Toe_L_stub",
+   "parent": "J_Toe_L",
+   "category": "core-secondary",
+   "canonicalRole": null,
+   "drive": "follows parent chain",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Foot_L",
+   "parent": "J_Knee_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Toe_L",
+   "parent": "H_Foot_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Toe_L_stub",
+   "parent": "H_Toe_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Knee_Lower_L",
+   "parent": "J_Knee_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Hip_L_OS1",
+   "parent": "J_Leg_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Kn_L_OS02",
+   "parent": "J_Leg_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Kn_L_OS01",
+   "parent": "J_Leg_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Quad_Jig_L",
+   "parent": "J_Leg_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Knee_Upper_L",
+   "parent": "J_Leg_L",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "J_Leg_R",
+   "parent": "J_Hips",
+   "category": "core",
+   "canonicalRole": "hipR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Thigh"
+  },
+  {
+   "joint": "J_Knee_R",
+   "parent": "J_Leg_R",
+   "category": "core",
+   "canonicalRole": "knR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Calf"
+  },
+  {
+   "joint": "J_Foot_R",
+   "parent": "J_Knee_R",
+   "category": "core",
+   "canonicalRole": "ftR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Foot"
+  },
+  {
+   "joint": "J_Toe_R",
+   "parent": "J_Foot_R",
+   "category": "core",
+   "canonicalRole": "toeR",
+   "drive": "IK/aim driven from canonical pose",
+   "fivemRole": "SKEL_R_Toe0"
+  },
+  {
+   "joint": "J_Toe_R_stub",
+   "parent": "J_Toe_R",
+   "category": "core-secondary",
+   "canonicalRole": null,
+   "drive": "follows parent chain",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Foot_R",
+   "parent": "J_Knee_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Toe_R",
+   "parent": "H_Foot_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Toe_R_stub",
+   "parent": "H_Toe_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Knee_Lower_R",
+   "parent": "J_Knee_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Kn_R_OS02",
+   "parent": "J_Leg_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Kn_R_OS01",
+   "parent": "J_Leg_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Hip_R_OS1",
+   "parent": "J_Leg_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Quad_Jig_R",
+   "parent": "J_Leg_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Knee_Upper_R",
+   "parent": "J_Leg_R",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_B_R",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_S_R",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_F_R",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_B_L",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_S_L",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  },
+  {
+   "joint": "H_Leg_Vol_F_L",
+   "parent": "J_Hips",
+   "category": "helper",
+   "canonicalRole": null,
+   "drive": "twist/volume/jiggle helper: follows parent, procedural secondary",
+   "fivemRole": null
+  }
+ ]
+}

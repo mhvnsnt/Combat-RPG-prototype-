@@ -14,6 +14,7 @@ h1{margin:0;font-size:clamp(30px,7vw,64px);letter-spacing:2px;text-shadow:0 4px 
 #cardPlay{background:linear-gradient(160deg,#ffcf3f,#d81f3c 60%,#35104d)}
 #cardCustom{background:linear-gradient(160deg,#37c8ff,#2743c7 60%,#101a4d)}
 #cardHow{background:linear-gradient(160deg,#69e58a,#12805c 60%,#06382b)}
+#cardLab{background:linear-gradient(160deg,#ff7a3d,#8a2be2 65%,#240b45)}
 #cardContinue{background:linear-gradient(160deg,#ff9a3d,#8a2be2 65%,#240b45)}
 .hidden{display:none!important}
 .sheet{background:rgba(10,14,32,.94);border:2px solid #ffd84d;border-radius:18px;padding:18px;max-width:560px;width:94vw;max-height:88vh;overflow:auto;text-align:left}
@@ -69,6 +70,7 @@ input{font-size:18px;padding:10px;border-radius:10px;border:2px solid #ffd84d;wi
 <button class="card" id="cardContinue">CONTINUE<small>Load your career</small></button>
 <button class="card" id="cardCustom">CUSTOMIZE<small>Your fighter, your colors</small></button>
 <button class="card" id="cardHow">HOW TO PLAY<small>Controls &amp; systems</small></button>
+<button class="card" id="cardLab">FIGHTER LAB<small>175-joint rig · 5 styles</small></button>
 </div><div id="loadMsg">Loading your fighter…</div>
 <button id="retryBtn" class="hidden" style="background:#d81f3c;color:#fff;border:2px solid #fff;border-radius:12px;padding:12px 22px;font-weight:900;font-size:16px;cursor:pointer">RETRY LOADING</button>
 </div>
@@ -406,8 +408,13 @@ function onPlayerKO(){banner('YOU ARE DOWN…');setTimeout(()=>{player.hp=player
 function playerStrike(){if(!playing||player.atkT>0||player.state==='down'||player.state==='ko')return;
  if(player.st<8){toast('Out of stamina');return;}
  player.st-=8;player.state='strike';player.atkT=.3;player.combo=(player.combo+1)%3;
- const e=nearestEnemy(player.weapon?3.6:3.1);
- if(e){const base=player.weapon?player.weapon.damage/6:9+S.skills.Striking*.4;
+ const e=nearestEnemy(player.weapon?4.2:3.8);
+ if(e){ // SOFT LOCK-ON: face the target and step into range (2K/Tekken standard)
+  player.face=Math.atan2(e.root.position.x-player.root.position.x,e.root.position.z-player.root.position.z);
+  const d0=e.root.position.distanceTo(player.root.position),want=player.weapon?2.6:2.2;
+  if(d0>want){const step=Math.min(d0-want,1.5);
+   player.root.position.x+=Math.sin(player.face)*step;player.root.position.z+=Math.cos(player.face)*step;}
+  const base=player.weapon?player.weapon.damage/6:9+S.skills.Striking*.4;
   const mult=(player.combo===0?1.7:1)*(S.perk==='Striker'?1.25:1);
   hurt(e,Math.round(base*mult),player,player.combo===0?5.2:0); // 3rd hit = Tekken launcher
   toast((player.weapon?player.weapon.name+' shot':pick(MOVES))+(player.combo===0?' — LAUNCHER!':''));
@@ -415,8 +422,11 @@ function playerStrike(){if(!playing||player.atkT>0||player.state==='down'||playe
  refreshHUD();}
 function playerGrapple(){if(!playing||player.atkT>0||player.state==='down'||player.state==='ko')return;
  if(player.st<14){toast('Out of stamina');return;}
- const e=nearestEnemy(3.0);player.state='grapple';player.atkT=.55;player.st-=14;
+ const e=nearestEnemy(3.8);player.state='grapple';player.atkT=.55;player.st-=14;
  if(e){player.face=Math.atan2(e.root.position.x-player.root.position.x,e.root.position.z-player.root.position.z);
+  const gd=e.root.position.distanceTo(player.root.position);
+  if(gd>2.0){const step=Math.min(gd-2.0,1.6);
+   player.root.position.x+=Math.sin(player.face)*step;player.root.position.z+=Math.cos(player.face)*step;}
   if(e.state==='down'){hurt(e,Math.round(15+S.skills.Grappling*.5),player);toast(pick(GROUND)+'!');}
   else{const inRing=groundY(player.root.position.x,player.root.position.z)>0;
    hurt(e,Math.round((17+S.skills.Grappling*.5)*(S.perk==='Powerhouse'?1.25:1)),player,3.4);
@@ -425,7 +435,7 @@ function playerGrapple(){if(!playing||player.atkT>0||player.state==='down'||play
  refreshHUD();}
 function playerBlock(){if(!playing)return;player.state='block';player.hitT=.45;}
 function sidestep(dir){if(!playing||player.st<10)return;player.st-=10;
- const right=new THREE.Vector3(Math.cos(player.face),0,-Math.sin(player.face));
+ const right=new THREE.Vector3(-Math.cos(player.face),0,Math.sin(player.face)); // P0 fix: true screen-right
  player.vel.add(right.multiplyScalar(dir*8));toast('Sidestep');skillUp('Athletics');refreshHUD();}
 function interact(){if(!playing)return;
  const prom=npcs.find(n=>n.ai&&n.ai.kind==='promoter');
@@ -519,6 +529,7 @@ function startGame(){if(!player){window.__boot.step('Still loading your fighter�
  S.name=($('nameIn').value||'HERO').toUpperCase();applyColors();save();refreshHUD();
  banner('WRESTLING EMPIRE CITY');toast(QUESTS[Math.min(S.quest,4)]);}
 $('cardPlay').onclick=startGame;
+$('cardLab').onclick=()=>{location.href='lab.html';};
 $('cardContinue').onclick=()=>{toast('Career loaded — Lv '+S.level);startGame();};
 $('cardCustom').onclick=()=>{$('menu').classList.add('hidden');$('custom').classList.remove('hidden');mode='custom';};
 $('customBack').onclick=()=>{$('custom').classList.add('hidden');$('menu').classList.remove('hidden');mode='menu';};
@@ -583,7 +594,7 @@ function animate(){requestAnimationFrame(animate);
   if(keys['a']||keys['arrowleft'])mx-=1; if(keys['d']||keys['arrowright'])mx+=1;
   const moving=playing&&(Math.abs(mx)>.12||Math.abs(mz)>.12)&&
    player.state!=='down'&&player.state!=='ko';
-  if(moving){const ang=Math.atan2(mx,-mz)+camYaw;
+  if(moving){const ang=camYaw+Math.atan2(-mx,-mz); // P0 fix: L/R was inverted
    const run=(keys['shift'])?1.45:1;
    player.face=ang;
    player.root.position.x+=Math.sin(ang)*player.speed*run*dt;
