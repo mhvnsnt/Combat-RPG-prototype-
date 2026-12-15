@@ -942,8 +942,8 @@ function dist(a,b){return a.root.position.distanceTo(b.root.position);}
 function angleTo(f,target){const want=Math.atan2(target.root.position.x-f.root.position.x,target.root.position.z-f.root.position.z);
  let d=want-f.face;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
 const ACTIONS={
- jab:{clip:'jab',dur:.34,contact:.55,dmg:7,range:1,zone:'head'},
- hook:{clip:'hook',dur:.55,contact:.57,dmg:10,range:1,zone:'head'},
+ jab:{clip:'jab',dur:.34,contact:.55,dmg:7,range:1,zone:'head',catalogName:'Gut Punch 2'},
+ hook:{clip:'hook',dur:.55,contact:.57,dmg:10,range:1,zone:'head',catalogName:'Fury Punch'},
  uppercut:{clip:'uppercut',dur:.65,contact:.60,dmg:13,range:.95,zone:'head',launch:4.6},
  heelkick:{clip:'heelkick',dur:.8,contact:.45,dmg:14,range:1.18,zone:'body',launch:3.2},
  tieup:{clip:'tieup',dur:.8,contact:.5,dmg:6,range:.9,zone:'body',grapple:true,grabRange:1.4},
@@ -970,6 +970,38 @@ const ACTIONS={
  dropkick:{clip:'spear',dur:.75,contact:.45,dmg:15,range:1.35,zone:'body',launch:4.0,created:true},
  clothesline:{clip:'hook',dur:.58,contact:.5,dmg:14,range:1.15,zone:'head',launch:3.4,created:true},
  spinningbackfist:{clip:'hook',dur:.52,contact:.62,dmg:15,range:1.05,zone:'head',created:true},
+ // 28 catalog payloads fetched 2026-12-14, converted animit/build_catalog.py.
+ // side=att: attacker payload plays. side=recv: receiver payload is real for
+ // that move, attacker side reuses closest real grapple/strike clip (named
+ // partial in FIGHTER_LAB.md). Contact truth gates every grapple:true entry.
+ mv_heartpunch:{clip:'hook',recv:'mv_heartpunchRecv',dur:2.33,contact:.39,dmg:16,range:1,zone:'body',grapple:true,grabRange:1.35,catalogName:'Heart Punch'},
+ mv_lastshot:{clip:'uppercut',recv:'mv_lastshotRecv',dur:2.33,contact:.39,dmg:18,range:1,zone:'head',grapple:true,grabRange:1.35,catalogName:'Last Shot 1'},
+ mv_wmd:{clip:'mv_wmd',dur:2.33,contact:.39,dmg:19,range:1.05,zone:'head',catalogName:'W.M.D'},
+ mv_slapjack:{clip:'jab',recv:'mv_slapjackRecv',dur:2.33,contact:.39,dmg:15,range:1,zone:'body',grapple:true,grabRange:1.35,catalogName:'Slapjack'},
+ mv_m1916:{clip:'mv_m1916',dur:2.33,contact:.39,dmg:20,range:.95,zone:'head',grapple:true,grabRange:1.35,catalogName:'1916'},
+ mv_f5:{clip:'suplex',recv:'mv_f5Recv',dur:2.33,contact:.55,dmg:24,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'F-5 1'},
+ mv_ko1:{clip:'stunner',recv:'mv_ko1Recv',dur:2.08,contact:.44,dmg:21,range:.95,zone:'head',grapple:true,grabRange:1.35,catalogName:'KO 1'},
+ mv_ktfo:{clip:'mv_ktfo',dur:2.33,contact:.39,dmg:20,range:1.05,zone:'head',catalogName:'KTFO'},
+ mv_m401k:{clip:'german',recv:'mv_m401kRecv',dur:2.1,contact:.33,dmg:20,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'401k'},
+ mv_atl:{clip:'mv_atl',dur:2.33,contact:.39,dmg:18,range:1,zone:'body',grapple:true,grabRange:1.4,catalogName:'ATL'},
+ mv_prawnhold:{clip:'tieup',recv:'mv_prawnholdRecv',dur:2.05,contact:.31,dmg:14,range:.9,zone:'body',grapple:true,grabRange:1.3,catalogName:'Prawn Hold'},
+ mv_rollingpin:{clip:'tieup',recv:'mv_rollingpinRecv',dur:2.33,contact:.39,dmg:14,range:.9,zone:'body',grapple:true,grabRange:1.3,catalogName:'Rolling Pin'},
+ mv_steamroller:{clip:'mv_steamroller',dur:2.33,contact:.39,dmg:17,range:1.1,zone:'body',catalogName:'Steam Roller'},
+ mv_m619:{clip:'mv_m619',dur:1.95,contact:.45,dmg:19,range:1.3,zone:'head',launch:3.4,catalogName:'619'},
+ mv_snapddt:{clip:'suplex',recv:'mv_snapddtRecv',dur:2.27,contact:.38,dmg:20,range:.95,zone:'head',grapple:true,grabRange:1.35,catalogName:'Snap DDT'},
+ mv_bookend:{clip:'suplex',recv:'mv_bookendRecv',dur:2.28,contact:.40,dmg:21,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'Book End'},
+ mv_repeatinglowkick:{clip:'mv_repeatinglowkick',dur:2.33,contact:.39,dmg:15,range:1.15,zone:'leg',catalogName:'Repeating Low Kick'},
+ mv_popupkick:{clip:'heelkick',recv:'mv_popupkickRecv',dur:2.33,contact:.39,dmg:19,range:1.2,zone:'head',grapple:true,grabRange:1.5,catalogName:'Pop-Up Penalty Kick'},
+ mv_spanishfly:{clip:'mv_spanishfly',dur:2.33,contact:.50,dmg:22,range:1.25,zone:'body',grapple:true,grabRange:1.5,launch:3.6,catalogName:'Spanish Fly'},
+ mv_corkscrewenzuigiri:{clip:'mv_corkscrewenzuigiri',dur:2.15,contact:.34,dmg:18,range:1.2,zone:'head',launch:3.2,catalogName:'Corkscrew Enzuigiri'},
+ mv_spear11:{clip:'mv_spear11',dur:2.07,contact:.32,dmg:19,range:1.4,zone:'body',grapple:true,grabRange:2.0,launch:3.8,catalogName:'2K26 Spear 11'},
+ mv_broguekick:{clip:'heelkick',recv:'mv_broguekickRecv',dur:2.33,contact:.39,dmg:20,range:1.25,zone:'head',grapple:true,grabRange:1.6,launch:3.6,catalogName:'Brogue Kick 2'},
+ mv_clothesline14:{clip:'hook',recv:'mv_clothesline14Recv',dur:1.98,contact:.29,dmg:17,range:1.2,zone:'head',grapple:true,grabRange:1.6,launch:3.4,catalogName:'Clothesline 14'},
+ mv_calfkick:{clip:'heelkick',recv:'mv_calfkickRecv',dur:2.12,contact:.33,dmg:16,range:1.2,zone:'leg',grapple:true,grabRange:1.5,catalogName:'Calf Kick 2'},
+ mv_suplex9:{clip:'suplex',recv:'mv_suplex9Recv',dur:2.33,contact:.55,dmg:22,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'2K26 Suplex 9'},
+ mv_roodebomb:{clip:'suplex',recv:'mv_roodebombRecv',dur:1.53,contact:.45,dmg:21,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'Roode Bomb'},
+ mv_fightingspirit:{clip:'mv_fightingspirit',dur:1.52,contact:.5,dmg:8,range:1,zone:'body',catalogName:'Fighting Spirit Comeback'},
+ mv_neverwakeup:{clip:'mv_neverwakeup',dur:2.15,contact:.43,dmg:16,range:.9,zone:'head',grapple:true,grabRange:1.3,catalogName:'Never Wake Up'},
 };
 // ---------- EXPANSION ARSENAL: 5 signatures/finishers x 16 styles = 80 ----------
 // Each: distinct name + clip + timing/damage/range/zone/launch/state parameters.
@@ -1023,7 +1055,9 @@ function pickSignature(f){
   const st=ACTIONS[id].state;
   return st==='stand'&&f.posState==='stand'||st===f.posState;});
  const pool=ids.length?ids:arsenalFor(f);
- f.sigStep=(f.sigStep||0)+1;return pool[(f.sigStep-1)%pool.length];}
+ f.sigStep=(f.sigStep||0)+1;const picked=pool[(f.sigStep-1)%pool.length];
+ const ov=SIG_CATALOG_OVERRIDE[f.styleKey+':'+ARSENAL[f.styleKey].indexOf(picked)];
+ return ov||picked;}
 
 // ---------- MOVESET DEPTH: 31 moves/style, one core across UFC 6 / 2K26 / Empire ----------
 // Names mined from boss material: animit-move-map.json (8,321 named 2K26 moves,
@@ -1053,9 +1087,8 @@ const MDICKIE_NAMES=['Collar-and-Elbow','Irish Whip','Body Toll','Sleeper Hold',
 const REAL_CLIP_MOVES={jab:'Gut Punch 2 (jab equivalent)',hook:'Fury Punch',uppercut:'European Uppercut 3',
  heelkick:'Roundhouse Kick 1',tieup:'Tie-Up (role-map 102)',suplex:'Exploder Suplex 3',german:'German Suplex 7',
  spear:'Spear 4',stunner:'Stone Cold Stunner 1',getupBack:'Get-Up (role-map 177)',getupFront:'Get-Up (role-map 81)'};
-const FETCH_LIST=MOVE_CATALOG.filter(m=>!Object.values(REAL_CLIP_MOVES).some(n=>m[0].startsWith(n.split(' (')[0])))
- .map(m=>({name:m[0],cat:m[1],motion_id:m[3],
-  path:'mhvnsnt/Bannon assets/moves/2k26/clips-animit/'+m[4]+'.json'}));
+const FETCH_LIST=[]; // all 28 catalog payloads fetched 2026-12-14 and wired (mv_* actions)
+const CATALOG_ACTION={};for(const id in ACTIONS)if(ACTIONS[id].catalogName)CATALOG_ACTION[ACTIONS[id].catalogName]=id;
 const BRANCH_NAMES={wrestler:['POWERHOUSE','TECHNICAL','LUCHA'],striker:['COUNTER','PRESSURE','KICKER'],
  mma:['WRESTLER-HEAVY','STRIKER-HEAVY','BJJ-HEAVY'],karate:['POINT','FULL-CONTACT','KYOKUSHIN'],
  brawler:['STREET','WEAPON','HARDCORE'],boxing:['OUT-BOXER','SLUGGER','SWARMER'],
@@ -1069,23 +1102,26 @@ for(const k in STYLES){BRANCHES[k]=BRANCH_NAMES[k].map((nm,i)=>({name:nm,
  dmgMul:[1.15,.95,1.02][i],speedMul:[.92,1.05,1.12][i],grappleMul:[1.18,1.05,.9][i],
  strikeMul:[1.12,.98,1.08][i],aiBias:['power','technical','speed'][i]}));}
 let selBranchP=0,selBranchE=1;
+const SIG_CATALOG_OVERRIDE={'wrestler:0':'mv_f5','lucha:0':'mv_m619','lucha:4':'mv_spanishfly',
+ 'strongstyle:4':'mv_broguekick','striker:1':'mv_wmd','brawler:1':'mv_ktfo','karate:2':'mv_corkscrewenzuigiri',
+ 'mma:0':'mv_spear11','judo:0':'mv_m1916','kickboxing:1':'mv_repeatinglowkick'};
 const MOVESET={};
 for(const styleKey in STYLES){
  const st=STYLES[styleKey],off=styleKey.length*3,cat=(c,i)=>MOVE_CATALOG.filter(m=>m[1]===c)[i%Math.max(1,MOVE_CATALOG.filter(m=>m[1]===c).length)];
  const M=[];
  const add=(name,kind,state,clip,real,action)=>M.push({name,kind,state,clip,real:!!real,action:action||clip});
  add(REAL_CLIP_MOVES.jab,'strike-far','stand','jab',1,'jab');
- add(cat('strike_stand',off)[0],'strike-mid','stand','hook',0,'hook');
+ add(cat('strike_stand',off)[0],'strike-mid','stand',ACTIONS[CATALOG_ACTION[cat('strike_stand',off)[0]]].clip,1,CATALOG_ACTION[cat('strike_stand',off)[0]]);
  add(REAL_CLIP_MOVES.hook,'strike-pocket','stand','hook',1,'hook');
  add(REAL_CLIP_MOVES.uppercut,'strike-heavy','stand','uppercut',1,'uppercut');
  add(REAL_CLIP_MOVES.heelkick,'kick','stand','heelkick',1,'heelkick');
- add(cat('strike_run',off)[0],'strike-running','stand','spear',0,'spear');
+ add(cat('strike_run',off)[0],'strike-running','stand',ACTIONS[CATALOG_ACTION[cat('strike_run',off)[0]]].clip,1,CATALOG_ACTION[cat('strike_run',off)[0]]);
  add(REAL_CLIP_MOVES.tieup,'grapple-front','stand','tieup',1,'tieup');
- add(cat('grapple_front',off)[0],'grapple-front','stand','suplex',0,'suplex');
+ add(cat('grapple_front',off)[0],'grapple-front','stand',ACTIONS[CATALOG_ACTION[cat('grapple_front',off)[0]]].clip,1,CATALOG_ACTION[cat('grapple_front',off)[0]]);
  add(REAL_CLIP_MOVES.suplex,'grapple-front','stand','suplex',1,'suplex');
  add(REAL_CLIP_MOVES.german,'grapple-back','stand','german',1,'german');
- add(cat('corner',off)[0],'grapple-corner/buckle','clinch','suplex',0,'suplex');
- add(cat('rope',off)[0],'grapple-ropes/cage','clinch','heelkick',0,'heelkick');
+ add(cat('corner',off)[0],'grapple-corner/buckle','clinch',ACTIONS[CATALOG_ACTION[cat('corner',off)[0]]].clip,1,CATALOG_ACTION[cat('corner',off)[0]]);
+ add(cat('rope',off)[0],'grapple-ropes/cage','clinch',ACTIONS[CATALOG_ACTION[cat('rope',off)[0]]].clip,1,CATALOG_ACTION[cat('rope',off)[0]]);
  add(MDICKIE_NAMES[off%MDICKIE_NAMES.length]+' (Empire)','clinch','clinch','tieup',0,'clinch');
  add('Clinch Knee / Plum Knee','clinch-strike','clinch','heelkick',0,'clinchKnee');
  add('Double-Leg Takedown','takedown','stand','spear',0,'takedown');
@@ -1093,14 +1129,19 @@ for(const styleKey in STYLES){
  add('Advance Position','ground-advance','groundTop','tieup',0,'advance');
  for(const sub of ['armbar','triangle','rnc','heelhook','guillotine'])
   add('Submission: '+sub.toUpperCase(),'submission','groundTop','tieup',0,'submission:'+sub);
- for(const id of ARSENAL[styleKey])add(ACTIONS[id].arsenalName,'signature/finisher',ACTIONS[id].state,ACTIONS[id].clip,
-   ['suplex','german','stunner','spear'].includes(ACTIONS[id].clip)&&ACTIONS[id].arsenalName.includes('SUPLEX'),id);
+ for(const id of ARSENAL[styleKey]){const ov=SIG_CATALOG_OVERRIDE[styleKey+':'+ARSENAL[styleKey].indexOf(id)];
+   if(ov)add(ACTIONS[ov].catalogName+' (signature)','signature/finisher','stand',ACTIONS[ov].clip,1,ov);
+   else add(ACTIONS[id].arsenalName,'signature/finisher',ACTIONS[id].state,ACTIONS[id].clip,
+   ['suplex','german','stunner','spear'].includes(ACTIONS[id].clip)&&ACTIONS[id].arsenalName.includes('SUPLEX'),id);}
  add('Reversal (timed Y)','reversal','stand','hook',0,'reversal');
  add('Counter Strike','counter','stand','uppercut',0,'uppercut');
- add(cat('taunt',off)[0],'taunt','stand','idle',0,'taunt');
+ add(cat('taunt',off)[0],'taunt','stand',ACTIONS[CATALOG_ACTION[cat('taunt',off)[0]]].clip,1,CATALOG_ACTION[cat('taunt',off)[0]]);
  add(REAL_CLIP_MOVES.getupBack,'getup','down','getupBack',1,'getup');
+ add(cat('ground',off)[0],'ground-move','groundTop',ACTIONS[CATALOG_ACTION[cat('ground',off)[0]]].clip,1,CATALOG_ACTION[cat('ground',off)[0]]);
+ add(cat('carry',off)[0],'grapple-carry','stand',ACTIONS[CATALOG_ACTION[cat('carry',off)[0]]].clip,1,CATALOG_ACTION[cat('carry',off)[0]]);
+ add(cat('dive',off)[0],'dive','stand',ACTIONS[CATALOG_ACTION[cat('dive',off)[0]]].clip,1,CATALOG_ACTION[cat('dive',off)[0]]);
  const CREATED=['elbow','knee','legkick','bodyhook','chop','headbutt','forearm','superkick','enzuigiri','dropkick','clothesline','spinningbackfist'];
- for(let i=0;i<6;i++){const c=CREATED[(off+i*2)%CREATED.length];
+ for(let i=0;i<3;i++){const c=CREATED[(off+i*2)%CREATED.length];
   add(c.toUpperCase()+' (created)','strike-created','stand',ACTIONS[c].clip,0,c);}
  MOVESET[styleKey]=M;
 }
@@ -1131,15 +1172,16 @@ function startAttempt(f,opp,name,def,why){
  toast(f.st.name+' reaches for '+name+' — '+(why==='out-of-range'?'too far, grab whiffs':'no grab'));
  logMove(f,name+' (attempt whiff)');refreshHUD();return true;}
 function startPair(f,opp,name,def){
- const pairClip=PAIR_RECV[def.clip]&&CLIPS[def.clip]&&CLIPS[PAIR_RECV[def.clip]];
- const actDur=pairClip?CLIPS[def.clip].dur*.94:def.dur/(f.st.strikeSpeed*f.seed.speedMul);
+ const recvClip=def.recv||PAIR_RECV[def.clip];
+ const pairClip=recvClip&&CLIPS[def.clip]&&CLIPS[recvClip];
+ const actDur=pairClip?Math.max(CLIPS[def.clip].dur,CLIPS[recvClip].dur)*.94:def.dur/(f.st.strikeSpeed*f.seed.speedMul);
  f.action={name,def,t:0,dur:actDur,hitDone:false,opp,grabbed:true};
  f.state=def.grapple?'grapple':'strike';markState('grab-connect');
  if(def.weaponVisual&&f.chair)f.chair.visible=true;
  if(pairClip){
   const anchor=f.root.position.clone();anchor.y=RING_Y;
-  f.action.pair={opp,anchor,face:f.face,recvClip:PAIR_RECV[def.clip]};
-  opp.action={name:name+'Recv',def:{clip:PAIR_RECV[def.clip],dur:actDur,contact:9,dmg:0},t:0,dur:actDur,hitDone:true,opp:f,recv:true,pairRecv:true};
+  f.action.pair={opp,anchor,face:f.face,recvClip};
+  opp.action={name:name+'Recv',def:{clip:recvClip,dur:actDur,contact:9,dmg:0},t:0,dur:actDur,hitDone:true,opp:f,recv:true,pairRecv:true};
   opp.state='grapple';opp.root.position.copy(anchor);opp.face=f.face;opp.vel.set(0,0,0);opp.vy=0;}
  return true;}
 function startAction(f,opp,name){
