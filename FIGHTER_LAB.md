@@ -131,27 +131,72 @@ Expansion on top of both games merged — not one finisher per style.
 - Regression: fight-mode strikes 10/10 after slip fix (head movement is
   active defense input only), controls unchanged, boot watchdog intact.
 
-### CAW/CAS template bases — SUBSTITUTE, named plain
-Boss material hunted: local workspace/downloads + Bannon/Bannon-game/XXXSL
-via connector reads. Found: mhvnsnt/Bannon `assets/creation/caw-templates-2k26.json`
-— 200 CAW template slots (charIds 3000-3199), 6 body shapes
-(M_ATHLETIC 92, M_CRUISE 32, M_POWER 27, M_GIANT 17, F_ATHLETIC 16,
-F_POWER 16), moveset presets verbatim 2K26, BUT body presets are
-"bannon-derived" in that file and the real 2K26 body-template tables
-(CAS/BodyTypeMatrixData.jsfb, CAS/Defaults/Male|FemaleSuperstarArchetypes.jsfb,
-Male|FemaleCharacterAppearances.jsfb) are inventoried, not decoded. No CAW/CAS
-template body mesh exists in boss material. Therefore Lab templates are a
-SUBSTITUTE parametric morph system using those exact 6 shapes/values
-(fem/musc/fat/height) on the 175-joint rig, selectable per fighter in menu.
-Measured heights 1.71-2.24m, widths 1.07-1.32, joint-limit violations 0,
-pose error .019-.062m by template. Swap is drop-in when real template
-bodies are decoded/fetched: parent fetch list = Bannon assets/creation/
-caw-templates-2k26.json (already read), wwe2k26-body-morphs.json,
-casbodyadjustments_rows.json; real body tables above need decode lane.
-Bone-name count reads 174 named bones + vector root = 175 skin joints.
+### Template bodies — as Bannon actually organizes/labels them (2026-12-14)
+Boss correction applied: no guessed WWE/Bannon labels. Inventory evidence
+(exact paths, read via connector + local manifest
+~/workspace/bannon-pack-manifest/assets__creation.json: assets/creation =
+2,122 files / 134,410,424 B; western-heart/ 1,922 of them):
+- `assets/creation/caw-templates-2k26.json` (153,055 B, mhvnsnt/Bannon):
+  200 CAW template slots charIds 3000-3199, 6 body_shapes (M_ATHLETIC 92,
+  M_CRUISE 32, M_POWER 27, M_GIANT 17, F_ATHLETIC 16, F_POWER 16), movesets
+  verbatim 2K26 CharMoveSetDataTable, body presets body_source
+  "bannon-derived" per that file's own _meta.body_provenance.
+- `assets/creation/western-heart/templates/body-templates.json` (5,949 B):
+  9 starter BODY templates (3 Heavyweight / 3 Cruiserweight / 3 Women's:
+  super-heavyweight, powerhouse, showman, technician, highflyer, luchador,
+  powerhouse-w, athletic-w, striker-w), body_type labels from the WWF No
+  Mercy CAW list per file _comment, proportions (height/weight/muscle),
+  skin_tone, head_shape, mb_lab morphs. `templates/meshes/*.glb`
+  (2,028,340-2,099,592 B each) are MB-Lab headless bakes, AGPL-3.0 per
+  `templates/README.md` — NOT in this package; proportions + skin_tone
+  drive the 175-rig morph. Parent can fetch those 9 GLBs from Bannon if
+  boss wants the baked meshes skinned instead.
+- `assets/creation/casbodyadjustments_rows.json` (211,415 B):
+  CASBodyAdjustments.jsfb decoded 2026-11-21 per `docs/2K26-BODY-MORPHS.md`
+  — 8,850-row weight-adjustment matrix (30 x 59 x 10 steps, weights
+  0.21-1.0), NOT geometry. `assets/creation/wwe2k26-body-morphs.json`
+  (7,954 B) regions_2k26 = 12 Body_Morph regions (Arms, Arms_Lower,
+  Arms_Upper, Back, Buttocks, Chest, Legs, Legs_Lower, Legs_Upper, Neck,
+  Shoulders, Stomach), liveGeometry false; `body_morph_hashes.json`
+  (3,081 B) region hashes do not resolve to extracted files yet.
+- NOT FOUND, evidence: no decoded BodyTypeMatrixData /
+  SuperstarArchetypes / CharacterAppearances values anywhere in boss
+  material — those names exist only as inventoried-not-decoded entries in
+  caw-templates-2k26.json _meta; zero .jsfb files in local workspace;
+  Bannon/Bannon-game code search "jsfb" = 0 hits; XXXSL
+  `in-game-assets/sources/wwe2k-cak/README.md` describes .jsfb payloads as
+  obfuscated binary catalog, not decoded body values. No 2K26 CAS
+  template body mesh in boss material.
+- Lab wiring (game4): TEMPLATES = 6 caw-templates-2k26 body_shapes
+  (fem/musc/fat/height verbatim) + 9 western-heart body-templates
+  (proportions + skin_tone verbatim) = 15 selectable per fighter.
+  Geometry is SUBSTITUTE parametric scale on the 175-joint rig with real
+  parameter values; provenance per template in
+  `assets/cas_template_data.json`. Bone-name count 174 named + vector
+  root = 175 skin joints.
+
+### Ground game visual fix (boss defect call 2026-12-14 18:41 CST)
+Prior proof picture labeled ground/submission showed both fighters
+standing — root cause: proof script mashed escapeAttempt after the
+submission broke, and escapeAttempt's 45% scramble instantly stood the
+defender up (teleport, no getup), then AI traded strikes before the
+screenshot. State-in-code was presented as visual proof. Fixed:
+- Distinct top/bottom poses per position (guard, half, side,
+  north-south, mount, turtle, back, leg entanglement), bodies at mat
+  level (bottom pelvis ~0.47-0.54m world vs standing ~1.14-1.19m),
+  per-position top offset/facing around bottom fighter.
+- 5 visible submission holds: armbar (mount/side), triangle (guard,
+  bottom attacks), RNC (back/turtle), heel hook (leg entanglement),
+  guillotine (half/north-south) — attacker/defender interlocked poses,
+  escape mash breaks hold and defender STAYS on ground (scramble
+  cooldown), tap-out finish.
+- Takedown landing blend into guard; scramble/stand-up rises from mat
+  (animated getup, no teleport); ground camera closer/lower.
+- Proof discipline: every labeled screenshot viewed and verified bodies
+  match label; numbers in proof-ground/proof_ground.json.
 
 ### Handoff / bans
 - BAKER BANNED (boss, 2026-12-14 18:31 CST): Day of the Dead Baker /
   Paloma Duarte never appears in Combat RPG/Fighter Lab in any form.
-  Verified: 0 matches in game3 package. Skip her file in any future hunt.
+  Verified: 0 matches in game4 package. Skip her file in any future hunt.
 - No KayKit. No entrance/crowd/roster decoration until rigs/animations perfect.
