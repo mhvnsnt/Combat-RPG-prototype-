@@ -496,3 +496,54 @@ resolveHit-based.
   (enemy HP 100->54.8/76.9/65.7/63.8), grapple whiff@3m attempt only HP 100,
   suplex connect pair, strike whiff HP 100 / connect HP 89.6, strikes 10/10,
   zero console/page errors. Screenshots proof-catalog/cat-*.png viewed.
+
+## Contextual move system + true F-5 pair (2026-12-14, game13)
+Boss correction: "619 never happens anywhere but towards the perimeters of
+the ring by springboarding by grabbing the ropes... no one does a 619 in the
+middle of the ring while the opponent is laying flat on the ground."
+- **Every action has a required context, enforced in startAction (player+AI):**
+  center / ropes-draped / corner / top-rope / apron / ground-down /
+  ground-top / clinch / cage / running / back-turned / groggy / self-groggy.
+  Wrong context = move does not happen, no stamina spent, toast names the
+  setup needed. Audit: 153 actions, 0 unassigned (center 31, groggy 75,
+  clinch 12, ground-top 9, running 7, ground-down 6, corner 3,
+  ropes-draped 3, top-rope 2, apron 2, back-turned 1, cage 1, self-groggy 1).
+- **Catalog audit fixes:** 619 ropes-draped only (was corner/anywhere);
+  Spanish Fly top-rope/cornered only; Snap DDT + Book End center standing
+  (were mislabeled corner); Repeating Low Kick + Corkscrew Enzuigiri center
+  standing (were rope/dive); Pop-Up Penalty Kick + Never Wake Up ground-down;
+  Prawn Hold/Rolling Pin/Steam Roller ground-down; Spear 11/Brogue/
+  Clothesline 14/Calf Kick running; Last Shot/KO 1/F-5 groggy-or-Flow;
+  Fighting Spirit self-groggy comeback (no opponent damage).
+- **Setup states:** hold toward ropes/corner + B grapple = IRISH WHIP ->
+  opponent DRAPED on middle rope (chest on rope, head/arms outside, 7s) or
+  CORNERED in buckles (6s); groggy = rocked or HP<38 (sway pose, finishers
+  unlocked). Draped/cornered fighters cannot act; timer fights free.
+- **619 sequence:** run to ropes beside draped opponent, grab ropes, body
+  swings horizontal, legs through the ropes into him, he falls back into
+  ring. Corner variant = tiger feint. Center-ring vs downed: IMPOSSIBLE
+  (proof: started=false, HP 100; button does ground move instead).
+- **Spanish Fly sequence:** opponent seated on top buckle, attacker climbs,
+  both flip to mat. Top-rope dive vs downed near corner; corner splash vs
+  cornered; rope choke vs draped (non-lucha); running clothesline/spear;
+  German only from behind; finishers need groggy opponent or Flow State
+  (signature button falls back to contextual/heavy move, never wrong move).
+- **Contextual prompt pill** in HUD names the move for the current context
+  ("B/X: 619 — opponent draped on ropes!", "X: FINISHER — he is groggy!").
+  AI obeys context truth and whips/punishes setups.
+- **True F-5 pair wired:** main lift segment 279A9C2B64896911 (attacker) +
+  DC5808345762CC42 (receiver, pelvis 1.83m on shoulders, spun down, land
+  frame 224) converted shared-frame (window 60-260, lock 105, dock offset
+  [.267,0,-1.299]), replacing pin-phase substitute 277F8C2B64728629 +
+  suplex attacker clip. Contact phase .82 = landing. Context groggy-or-Flow,
+  grab-connect gated (far = attempt whiff only).
+- **Moveset counts:** perStyle 37, total 592; real 282 -> 236, substitute
+  310 -> 356. Drop is honest: corner/ropes/dive slots were counting
+  mis-contexted catalog clips as real for every style; now corner splash /
+  rope choke / top dive are created substitutes except lucha 619/Spanish Fly
+  real. Catalog clips themselves unchanged except F-5 pair (53 clips).
+- **PARTIAL, named:** apron/outside is perimeter context only (no separate
+  outside-floor play zone yet); Spanish Fly receiver flip pose is lying-pose
+  blend (no receiver AnimIT track wired); 619 swing pose is created
+  (clip mv_m619 still the catalog payload, sequence staging is ours);
+  ground-pin moves use pair clips vs downed opponent, no pin-count system.
