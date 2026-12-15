@@ -310,3 +310,36 @@ Preserved from parallel pass: grey-skin fix (real skin tones in proof
 pictures), ground camera push-in, AI move variety. Baker 0 refs, no KayKit.
 Proof: proof-collision/ (skeleton175, stance x3, selfcoll before/after,
 cage clinch, ground; numbers in proof run log).
+
+### Real WWE 2K26 AnimIT clips wired (game7, 2026-12-14)
+Payloads located exactly: `mhvnsnt/Bannon assets/moves/2k26/clips-animit/<HASH>.json`
+(31,521 decoded clips indexed in clips-manifest.json, WWE 2K26 v1.06, AnimIT
+ClipDecoder; format {ok,clip_hash,frames,fps,bones:[{hash,t,q}]}, 60fps,
++X left/-Y up/-Z forward, centimetres, q absolute local [w,x,y,z], t offsets
+from rest local translation; bone hash -> joint via clip-joint-hashes.json,
+FNV-1a-64 of joint name). Bannon's own loader is the BANNON_K26_COMBAT /
+CLIPS2K26 brick (animitToCanonical, axis map diag(1,-1,-1)). Payloads fetched
+via GitHub connector reads (18 files); files >~1MB exceed connector display
+limit (German Suplex 7 pair 1.54MB each — parent browser fetch if wanted;
+Exploder Suplex 3 pair used instead).
+Converter: FK on atlas 175 rest skeleton with K26 axis map, canonical roles,
+window-sliced at measured hand/foot/pelvis speed peaks, facing normalized to
++Z (travel direction checked), gait made in-place. Provenance per clip in
+assets/clips.json `provenance` (clip hash, move name, repo path, window).
+Wired replacing AKI/GEN: hook (Fury Punch 50530), uppercut + receiver
+(European Uppercut 3, 50692), heelkick + receiver (Roundhouse Kick 1, 50618),
+suplex + receiver (Exploder Suplex 3, 50790), stunner + receiver (Stone Cold
+Stunner 1, 50598), spear + receiver (Spear 4, 42596), tieup (role-map
+tie_up motion 102), walk/run (role-map locomotion), idle (groggy_idle),
+getupBack (role-map getup 177), knockdown (role-map knocked_down 181).
+Still AKI/GEN substitute: jab, tieupRecv, guard, getupFront, kipup.
+UFC 6 poses remain procedural substitute (no UFC material in boss repos).
+Proof (proof-animit/): clip pose error uppercut .052m, roundhouse .033,
+tieup .047, suplex .085/recv .094, stunner .057/recv .033 (vs .089-.128
+transferred-rig stance range before); stance poseErr .084-.110 (head aim now
+rotation-limited on rig175 instead of skipped); joint violations 0;
+strikes 10/10; clinch->takedown->guard regression; zero errors.
+SELF-COLLISION residual reduced: per-template arm carriage (seed.spread from
+bodyDepth) + 3-iteration push-out. Stance penetration after: super-heavyweight
+.074->.017m, powerhouse .032->.004, powerhouse-w .057->.010, technician .005.
+Residual on super-heavyweight = arm resting against torso volume.
