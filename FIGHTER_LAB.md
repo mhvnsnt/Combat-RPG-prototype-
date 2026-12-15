@@ -95,3 +95,63 @@ X Heavy / Y Block-Sidestep. Desktop WASD + J/K/L/U, drag camera.
   numerically (stance feet are planted by IK targets).
 - Weapon swing action exists in the action table; chair-in-hand visual not yet
   attached in Lab (city game has weapon pickups/swings).
+
+## UFC 6 + WWE 2K26 EXPANSION (2026-12-14)
+
+Expansion on top of both games merged — not one finisher per style.
+
+### Source -> system -> proof
+- UFC 6 Flow State -> meter builds fighting in your style (per-style kinds),
+  drains against it; full = 8s perk + signature power. Proof: wrong-kind
+  gain 0, grapple/clinch/takedown filled 100, perk GRAPPLE DOMINANCE active.
+- UFC 6 Signature Strikes + 2K26 moveset depth -> ARSENAL table: 16 styles x
+  5 signatures/finishers = 80 named moves (damage/stamina/range/timing/zone/
+  state data-driven, generative seed re-weights order per fighter, every
+  fighter can attempt every move). Proof: 26/26 sampled connects (3 each for
+  Wrestler/Striker/MMA/Karate/Brawler, 1 each other 11 styles).
+- UFC 6 Defense Styles x2 -> 8 defenses (Balanced/Sturdy/Evasive/Philly +
+  Peek-a-Boo/Muay Long Guard/Sprawl Stance/Distance Guard): block factor
+  .12-.55, mobility speed 2.65-4.15 m/s measured, slip on active defense,
+  counter multipliers. Leg damage 60 = 41% movement slow measured.
+- UFC MMA core -> OCTAGON mode: cage collision + fence pin, clinch variants
+  (collar/plum/over-under/cagepin/ropes/facelock), clinch knees, double-leg
+  takedown + sprawl (6/14 stuffed in test), ground ladder guard>half>side>
+  north-south>mount>turtle>back>leg-entanglement, ground & pound, submission
+  attempt + mash escape, scramble/stand-up, head/body/leg zones, stamina
+  economy (whiffs cost extra), rounds/timer/decision, KO/sub finishes.
+- 2K26 depth -> reversals (timed Y, proven triggered), payback (hp<35:
+  stamina + Flow surge, once), wrestling states tie-up/waistlock/facelock/
+  buckle/apron, ground holds flow from UFC ground game.
+- States: 29-state graph; 26/29 exercised in one automated sweep, sprawl +
+  KO + get-up proven in bout tests. Styles: 16 (Wrestler, Striker, MMA,
+  Karate, Brawler, Boxing, Muay Thai, BJJ, Judo, Taekwondo, Kickboxing,
+  Sambo, Capoeira, Lucha Libre, Strong Style, Shoot Wrestling).
+- AI vs AI octagon (120 sim-seconds): KO finish, move variety 5 + 2,
+  clinch/ground states seen, joint-limit violations 0, zero errors.
+- Regression: fight-mode strikes 10/10 after slip fix (head movement is
+  active defense input only), controls unchanged, boot watchdog intact.
+
+### CAW/CAS template bases — SUBSTITUTE, named plain
+Boss material hunted: local workspace/downloads + Bannon/Bannon-game/XXXSL
+via connector reads. Found: mhvnsnt/Bannon `assets/creation/caw-templates-2k26.json`
+— 200 CAW template slots (charIds 3000-3199), 6 body shapes
+(M_ATHLETIC 92, M_CRUISE 32, M_POWER 27, M_GIANT 17, F_ATHLETIC 16,
+F_POWER 16), moveset presets verbatim 2K26, BUT body presets are
+"bannon-derived" in that file and the real 2K26 body-template tables
+(CAS/BodyTypeMatrixData.jsfb, CAS/Defaults/Male|FemaleSuperstarArchetypes.jsfb,
+Male|FemaleCharacterAppearances.jsfb) are inventoried, not decoded. No CAW/CAS
+template body mesh exists in boss material. Therefore Lab templates are a
+SUBSTITUTE parametric morph system using those exact 6 shapes/values
+(fem/musc/fat/height) on the 175-joint rig, selectable per fighter in menu.
+Measured heights 1.71-2.24m, widths 1.07-1.32, joint-limit violations 0,
+pose error .019-.062m by template. Swap is drop-in when real template
+bodies are decoded/fetched: parent fetch list = Bannon assets/creation/
+caw-templates-2k26.json (already read), wwe2k26-body-morphs.json,
+casbodyadjustments_rows.json; real body tables above need decode lane.
+Bone-name count reads 174 named bones + vector root = 175 skin joints.
+
+### Handoff / bans
+- BAKER BANNED (boss, 2026-12-14 18:31 CST): Day of the Dead Baker /
+  Paloma Duarte never appears in Combat RPG/Fighter Lab in any form.
+  Verified: 0 matches in game3 package. Skip her file in any future hunt.
+- No KayKit. No entrance/crowd/roster decoration until rigs/animations perfect.
