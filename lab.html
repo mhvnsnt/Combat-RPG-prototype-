@@ -52,7 +52,7 @@ a{color:#ffd84d}
  <div class="sub">COMBAT RPG · MODELS · RIGS · STYLES</div><h1>FIGHTER LAB</h1>
  <div class="lab">YOUR STYLE</div><div class="chips" id="styleP"></div>
  <div class="lab">OPPONENT STYLE</div><div class="chips" id="styleE"></div>
- <div class="lab">TEMPLATE BODY — caw-templates-2k26 shapes + western-heart body-templates</div><div class="chips" id="tplP"></div>
+ <div class="lab">TEMPLATE BODY — western-heart REAL MESHES + caw-templates-2k26 SUBSTITUTE shapes</div><div class="chips" id="tplP"></div>
  <div class="lab">OPPONENT TEMPLATE</div><div class="chips" id="tplE"></div>
  <div class="lab">YOUR DEFENSE (UFC 6+)</div><div class="chips" id="defP"></div>
  <div class="lab">OPPONENT DEFENSE</div><div class="chips" id="defE"></div>
@@ -113,8 +113,8 @@ renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(deviceP
 renderer.shadowMap.enabled=true;$('c').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b5e0);scene.fog=new THREE.Fog(0x87b5e0,30,90);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
-scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.95));
-const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(8,14,6);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.3));
+const sun=new THREE.DirectionalLight(0xffffff,2.0);sun.position.set(8,14,6);sun.castShadow=true;
 sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);
 // ring + floor
 (function(){const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x3a4356}));
@@ -220,18 +220,18 @@ const TEMPLATES={
  M_GIANT:{name:'M · GIANT',fem:0,musc:.85,fat:.5,height:1.18,slots:17,src:'caw-templates-2k26'},
  F_ATHLETIC:{name:'F · ATHLETIC',fem:1,musc:.5,fat:.2,height:.9,slots:16,src:'caw-templates-2k26'},
  F_POWER:{name:'F · POWERHOUSE',fem:1,musc:.72,fat:.28,height:.98,slots:16,src:'caw-templates-2k26'},
- 'super-heavyweight':{name:'SUPER HEAVYWEIGHT',fem:0,height:1.02,weight:1.42,muscle:1.05,skin:'#8a5240',bodyType:'Super Heavy',src:'western-heart/templates'},
- powerhouse:{name:'BRAWLER',fem:0,height:1.0,weight:1.12,muscle:1.15,skin:'#c98d5e',bodyType:'Brawler',src:'western-heart/templates'},
- showman:{name:'SHOWMAN',fem:0,height:1.01,weight:1.16,muscle:1.22,skin:'#a06a42',bodyType:'Icon',src:'western-heart/templates'},
- technician:{name:'TECHNICIAN',fem:0,height:1.0,weight:1.0,muscle:1.0,skin:'#e8a87c',bodyType:'Medium 1',src:'western-heart/templates'},
- highflyer:{name:'HIGH-FLYER',fem:0,height:.99,weight:1.02,muscle:1.1,skin:'#f7c2a1',bodyType:'Showman',src:'western-heart/templates'},
- luchador:{name:'LUCHADOR',fem:0,height:1.02,weight:.86,muscle:.85,skin:'#d89671',bodyType:'Skinny 1',src:'western-heart/templates'},
- 'powerhouse-w':{name:"POWERHOUSE (WOMEN'S)",fem:1,height:1.03,weight:1.25,muscle:1.2,skin:'#c98d5e',bodyType:'Athletic F',src:'western-heart/templates'},
- 'athletic-w':{name:"ATHLETE (WOMEN'S)",fem:1,height:1.0,weight:1.02,muscle:1.08,skin:'#e8a87c',bodyType:'Athletic F',src:'western-heart/templates'},
- 'striker-w':{name:"STRIKER (WOMEN'S)",fem:1,height:.96,weight:.88,muscle:.95,skin:'#f7c2a1',bodyType:'Petite F',src:'western-heart/templates'},
+ 'super-heavyweight':{name:'SUPER HEAVYWEIGHT',fem:0,height:1.02,weight:1.42,muscle:1.05,skin:'#8a5240',bodyType:'Super Heavy',src:'western-heart/templates',real:1,mesh:'assets/templates/super-heavyweight.glb',meshH:1.814},
+ powerhouse:{name:'BRAWLER',fem:0,height:1.0,weight:1.12,muscle:1.15,skin:'#c98d5e',bodyType:'Brawler',src:'western-heart/templates',real:1,mesh:'assets/templates/powerhouse.glb',meshH:1.816},
+ showman:{name:'SHOWMAN',fem:0,height:1.01,weight:1.16,muscle:1.22,skin:'#a06a42',bodyType:'Icon',src:'western-heart/templates',real:1,mesh:'assets/templates/showman.glb',meshH:1.825},
+ technician:{name:'TECHNICIAN',fem:0,height:1.0,weight:1.0,muscle:1.0,skin:'#e8a87c',bodyType:'Medium 1',src:'western-heart/templates',real:1,mesh:'assets/templates/technician.glb',meshH:1.833},
+ highflyer:{name:'HIGH-FLYER',fem:0,height:.99,weight:1.02,muscle:1.1,skin:'#f7c2a1',bodyType:'Showman',src:'western-heart/templates',real:1,mesh:'assets/templates/highflyer.glb',meshH:1.825},
+ luchador:{name:'LUCHADOR',fem:0,height:1.02,weight:.86,muscle:.85,skin:'#d89671',bodyType:'Skinny 1',src:'western-heart/templates',real:1,mesh:'assets/templates/luchador.glb',meshH:1.821},
+ 'powerhouse-w':{name:"POWERHOUSE (WOMEN'S)",fem:1,height:1.03,weight:1.25,muscle:1.2,skin:'#c98d5e',bodyType:'Athletic F',src:'western-heart/templates',real:1,mesh:'assets/templates/powerhouse-w.glb',meshH:1.669},
+ 'athletic-w':{name:"ATHLETE (WOMEN'S)",fem:1,height:1.0,weight:1.02,muscle:1.08,skin:'#e8a87c',bodyType:'Athletic F',src:'western-heart/templates',real:1,mesh:'assets/templates/athletic-w.glb',meshH:1.68},
+ 'striker-w':{name:"STRIKER (WOMEN'S)",fem:1,height:.96,weight:.88,muscle:.95,skin:'#f7c2a1',bodyType:'Petite F',src:'western-heart/templates',real:1,mesh:'assets/templates/striker-w.glb',meshH:1.673},
 };
 const BODY_REGIONS_2K26=['Arms','Arms_Lower','Arms_Upper','Back','Buttocks','Chest','Legs','Legs_Lower','Legs_Upper','Neck','Shoulders','Stomach'];
-let selTplP='M_ATHLETIC',selTplE='M_POWER';
+let selTplP='technician',selTplE='powerhouse'; // real-mesh template bases by default
 // ---------- UFC 6: four Defense Styles (measured, mechanical) ----------
 const DEFENSES={
  balanced:{name:'BALANCED',desc:'Even block + mobility',blockFactor:.30,mobility:1.0,slip:.08,counter:1.0},
@@ -512,6 +512,28 @@ function cloneSkinned(src){
  clone.traverse(o=>{if(o.isSkinnedMesh){const bones=o.skeleton.bones.map(b=>cloneBones[b.name]);
    o.bind(new THREE.Skeleton(bones,o.skeleton.boneInverses),o.matrixWorld);}});
  return clone;}
+// Mapping bridge: canonical roles in the middle, source bone names kept on
+// each body. 175-joint 2K26 rig <-> MB-Lab 71-joint template rig.
+const BONE_MAPS={
+ atlas:{hips:'J_Hips',spine1:'J_Spine1',spine2:'J_Spine2',chest:'J_Chest',neck:'J_Neck',head:'J_Head',
+  clavL:'J_Clavicle_L',clavR:'J_Clavicle_R',shL:'J_Shoulder_L',shR:'J_Shoulder_R',
+  elL:'J_Elbow_L',elR:'J_Elbow_R',wrL:'J_Wrist_L',wrR:'J_Wrist_R',
+  legL:'J_Leg_L',legR:'J_Leg_R',kneeL:'J_Knee_L',kneeR:'J_Knee_R',footL:'J_Foot_L',footR:'J_Foot_R'},
+ mblab:{hips:'pelvis',spine1:'spine01',spine2:'spine02',chest:'spine03',neck:'neck',head:'head',
+  clavL:'clavicle_L',clavR:'clavicle_R',shL:'upperarm_L',shR:'upperarm_R',
+  elL:'lowerarm_L',elR:'lowerarm_R',wrL:'hand_L',wrR:'hand_R',
+  legL:'thigh_L',legR:'thigh_R',kneeL:'calf_L',kneeR:'calf_R',footL:'foot_L',footR:'foot_R'}};
+const tplMeshCache={};
+async function loadTemplateMesh(k){
+ if(tplMeshCache[k])return tplMeshCache[k];
+ const loader=new GLTFLoader();if(window.MeshoptDecoder)loader.setMeshoptDecoder(window.MeshoptDecoder);
+ const gltf=await Promise.race([loader.loadAsync(TEMPLATES[k].mesh),
+  new Promise((_,rej)=>setTimeout(()=>rej(new Error('template mesh download timed out')),30000))]);
+ // 168 MB-Lab morph targets ship in the file at weight 0 (baked template
+ // shape); disabling them at runtime keeps phone GPU light, shape unchanged.
+ gltf.scene.traverse(o=>{if(o.isMesh&&o.geometry){o.geometry.morphAttributes={};
+  o.morphTargetInfluences=undefined;o.morphTargetDictionary=undefined;}});
+ tplMeshCache[k]=gltf.scene;return gltf.scene;}
 const _v1=new THREE.Vector3(),_v2=new THREE.Vector3(),_v3=new THREE.Vector3(),_q1=new THREE.Quaternion(),_q2=new THREE.Quaternion();
 class Fighter{
  constructor(styleKey,tint,seedNum){
@@ -519,29 +541,52 @@ class Fighter{
   const rnd=mulberry(seedNum||1234);
   this.seed={num:seedNum||1234,widthMul:.92+rnd()*.16,guardMul:.94+rnd()*.12,hipMul:.97+rnd()*.06,
    speedMul:.92+rnd()*.16,powerMul:.92+rnd()*.16,bounceMul:.8+rnd()*.5,comboBias:rnd()};
-  this.root=new THREE.Group();this.body=cloneSkinned(template);this.root.add(this.body);
-  this.bones={};this.rest={};
-  this.body.traverse(o=>{if(o.isBone){this.bones[o.name]=o;
-    this.rest[o.name]={q:o.quaternion.clone(),p:o.position.clone()};}
-   if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
-    o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
-    const mats=Array.isArray(o.material)?o.material:[o.material];
-    for(const m of mats){if(m.color)m.color.multiply(new THREE.Color(tint));}}});
-  this.skelHelper=new THREE.SkeletonHelper(this.body);this.skelHelper.visible=false;scene.add(this.skelHelper);
+  this.root=new THREE.Group();this.tint=tint;this.B=BONE_MAPS.atlas;this.bodyKind='atlas';
+  this.chair=buildChair();
+  this.setupBody(cloneSkinned(template),false);
   this.face=0;this.hp=100;this.maxhp=100;this.stam=100;this.state='idle';this.t=rnd()*9;
   this.action=null;this.comboStep=0;this.downT=0;this.vel=new THREE.Vector3();this.vy=0;
   this.weapon=styleKey==='brawler'?'chair':null; // brawler weapon affinity
   this.gaitPhase=0;this.speedNow=0;this.moving=false;
-  this.chair=buildChair();
-  if(this.bones['J_Wrist_R'])this.bones['J_Wrist_R'].add(this.chair);
   this.aiCd=1;this.blocking=false;this.template='M_ATHLETIC';this.moveLog=new Set();this.paybackUsed=false;this.reversalWindow=0;this.defense='balanced';this.flow=0;this.flowActive=0;this.flowPerk='';this.zones={head:0,body:0,leg:0};this.posState='stand';this.groundPos=null;this.partner=null;this.clinchT=0;this.groundT=0;this.subProg=0;this.subEscape=0;this.lastHitAt=-9;this.counterWindow=0;this.rocked=0;this.lastPose=null;this.poseErr=0;this.limitViol=0;this.footSkate=0;
   scene.add(this.root);}
- setTemplate(k){this.template=k;const t=TEMPLATES[k];if(!t)return;
+ setupBody(body,real){
+  if(this.body)this.root.remove(this.body);
+  if(this.skelHelper)scene.remove(this.skelHelper);
+  this.body=body;this.bodyKind=real?'mblab':'atlas';this.B=BONE_MAPS[this.bodyKind];
+  this.root.add(this.body);this.bones={};this.rest={};
+  this.body.traverse(o=>{if(o.isBone){this.bones[o.name]=o;
+    this.rest[o.name]={q:o.quaternion.clone(),p:o.position.clone()};}
+   if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
+    o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();
+    if(!real){const mats=Array.isArray(o.material)?o.material:[o.material];
+     for(const m of mats){if(m.color)m.color.multiply(new THREE.Color(this.tint));}}}});
+  // rest world orientations (body-local, root excluded) for pelvis pitch
+  this.restWorldQ={};
+  const walk=(o,pq)=>{const q=pq.clone();if(o.isBone&&this.rest[o.name])q.multiply(this.rest[o.name].q);
+   if(o.isBone)this.restWorldQ[o.name]=q;for(const c of o.children)walk(c,q);};
+  walk(this.body,new THREE.Quaternion());
+  this.skelHelper=new THREE.SkeletonHelper(this.body);this.skelHelper.visible=skelOn;scene.add(this.skelHelper);
+  if(this.bones[this.B.wrR])this.bones[this.B.wrR].add(this.chair);
+  this.boneCount=Object.keys(this.bones).length;}
+ async setTemplate(k){this.template=k;const t=TEMPLATES[k];if(!t)return;
+  if(t.real){ // REAL western-heart template mesh (MB-Lab bake), lazy-loaded
+   try{const src=await loadTemplateMesh(k);
+    if(this.template!==k)return;
+    this.setupBody(cloneSkinned(src),true);
+    const sc=(1.90*t.height)/t.meshH; // uniform: proportions untouched
+    this.body.scale.set(sc,sc,sc);
+    if(t.skin)this.body.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];
+     for(const m of ms)if(m.name&&m.name.startsWith('MBLab_skin')){m.color.set(t.skin);m.color.lerp(new THREE.Color(0xffffff),.5);m.roughness=.75;}}});
+    this.tplHeight=1.90*t.height;this.tplWidth=sc;this.tplSrc=t.src+' REAL MESH';this.tplReal=true;
+   }catch(e){toast('Template mesh failed to load: '+e.message);console.error(e);}
+   return;}
+  // SUBSTITUTE parametric CAW shape on the 175 rig (no mesh exists for these)
+  if(this.bodyKind!=='atlas')this.setupBody(cloneSkinned(template),false);
   let w,d;
-  if(t.weight!==undefined){w=.78+t.weight*.22+(t.muscle-1)*.18;d=.80+t.weight*.20;} // western-heart proportions verbatim
-  else{w=.82+t.musc*.34+t.fat*.42;d=.84+t.fat*.55+t.musc*.16;} // caw-templates-2k26 body preset
+  w=.82+t.musc*.34+t.fat*.42;d=.84+t.fat*.55+t.musc*.16; // caw-templates-2k26 body preset
   this.body.scale.set(w*(t.fem?.92:1),t.height,d);
-  this.tplHeight=1.90*t.height;this.tplWidth=w;this.tplSrc=t.src;
+  this.tplHeight=1.90*t.height;this.tplWidth=w;this.tplSrc=t.src+' SUBSTITUTE';this.tplReal=false;
   if(t.skin)this.body.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];
    for(const m of ms)if(m.color)m.color.set(t.skin);}});}
  setStyle(k){this.styleKey=k;this.st=STYLES[k];this.weapon=k==='brawler'?'chair':null;
@@ -579,34 +624,50 @@ class Fighter{
   this.aim(midName,endName,target);}
  applyPose(P){
   this.lastPose=P;this.resetBones();this.root.updateMatrixWorld(true);
-  const hips=this.bones['J_Hips'];
-  if(hips){hips.position.set(P.pelvis[0],P.pelvis[1],P.pelvis[2]);}
+  const B=this.B,hips=this.bones[B.hips];
+  if(hips){const tw=this.root.localToWorld(V3(P.pelvis));
+   hips.parent.updateWorldMatrix(true,false);
+   hips.position.copy(hips.parent.worldToLocal(tw));}
+  if(this.bodyKind==='mblab'&&hips){
+   // MB-Lab pelvis rest orientation is standing; pitch it with the pose
+   // (lying/ground poses need pelvis rotated, spine aim alone leaves hips upright)
+   const dir=V3(P.chest).sub(V3(P.pelvis)).normalize();
+   const pitch=Math.atan2(dir.z,dir.y);
+   const right=new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion);
+   const qd=new THREE.Quaternion().setFromAxisAngle(right,pitch);
+   const restW=this.restWorldQ[B.hips].clone()
+    .premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),this.root.rotation.y));
+   const wantW=qd.multiply(restW);
+   hips.parent.updateWorldMatrix(true,false);
+   const pq=hips.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+   hips.quaternion.copy(pq.multiply(wantW));}
   this.root.updateMatrixWorld(true);
   const W=r=>this.root.localToWorld(V3(P[r]));
-  this.aim('J_Spine1','J_Spine2',W('spineMid'));
-  this.aim('J_Spine2','J_Chest',W('chest'));
-  this.aim('J_Chest','J_Neck',W('neck'));
-  this.aim('J_Neck','J_Head',W('head'));
-  this.aim('J_Clavicle_L','J_Shoulder_L',W('shL'));
-  this.aim('J_Clavicle_R','J_Shoulder_R',W('shR'));
-  this.twoBone('J_Shoulder_L','J_Elbow_L','J_Wrist_L',V3(P.haL),V3(P.elL));
-  this.twoBone('J_Shoulder_R','J_Elbow_R','J_Wrist_R',V3(P.haR),V3(P.elR));
-  this.twoBone('J_Leg_L','J_Knee_L','J_Foot_L',V3(P.ftL),V3([P.knL[0],P.knL[1],P.knL[2]+.6]));
-  this.twoBone('J_Leg_R','J_Knee_R','J_Foot_R',V3(P.ftR),V3([P.knR[0],P.knR[1],P.knR[2]+.6]));
+  this.aim(B.spine1,B.spine2,W('spineMid'));
+  this.aim(B.spine2,B.chest,W('chest'));
+  this.aim(B.chest,B.neck,W('neck'));
+  // MB-Lab neck segment is long: head target sits below neck bone, aiming
+  // flips the head. Keep rest neck/head orientation on template rigs.
+  if(this.bodyKind!=='mblab')this.aim(B.neck,B.head,W('head'));
+  this.aim(B.clavL,B.shL,W('shL'));
+  this.aim(B.clavR,B.shR,W('shR'));
+  this.twoBone(B.shL,B.elL,B.wrL,V3(P.haL),V3(P.elL));
+  this.twoBone(B.shR,B.elR,B.wrR,V3(P.haR),V3(P.elR));
+  this.twoBone(B.legL,B.kneeL,B.footL,V3(P.ftL),V3([P.knL[0],P.knL[1],P.knL[2]+.6]));
+  this.twoBone(B.legR,B.kneeR,B.footR,V3(P.ftR),V3([P.knR[0],P.knR[1],P.knR[2]+.6]));
   // fist curl on finger bones (procedural, accounted in mapping)
   const curl=(this.state==='strike'||this.state==='block')?.9:.45;
-  for(const n in this.bones){if(/J_(Index|Middle|Ring|Pinky|Thumb)F[123]_/.test(n)&&!n.includes('stub')){
+  for(const n in this.bones){if((/J_(Index|Middle|Ring|Pinky|Thumb)F[123]_/.test(n)&&!n.includes('stub'))||/^(index|middle|ring|pinky|thumb)0[123]_/.test(n)){
    this.bones[n].rotateX(curl);}}
   this.root.updateMatrixWorld(true);
   // measured pose fidelity: wrist/foot world vs target world
   let err=0,cnt=0;
-  for(const [bone,role] of [['J_Wrist_L','haL'],['J_Wrist_R','haR'],['J_Foot_L','ftL'],['J_Foot_R','ftR'],['J_Head','head']]){
+  for(const [bone,role] of [[B.wrL,'haL'],[B.wrR,'haR'],[B.footL,'ftL'],[B.footR,'ftR'],[B.head,'head']]){
    const bw=this.boneWorld(bone,new THREE.Vector3());err+=bw.distanceTo(W(role));cnt++;}
   this.poseErr=err/cnt;
   // joint-limit violations: elbow/knee interior angle must stay 15..175 deg
   this.limitViol=0;
-  for(const [a,b,c] of [['J_Shoulder_L','J_Elbow_L','J_Wrist_L'],['J_Shoulder_R','J_Elbow_R','J_Wrist_R'],
-                        ['J_Leg_L','J_Knee_L','J_Foot_L'],['J_Leg_R','J_Knee_R','J_Foot_R']]){
+  for(const [a,b,c] of [[B.shL,B.elL,B.wrL],[B.shR,B.elR,B.wrR],[B.legL,B.kneeL,B.footL],[B.legR,B.kneeR,B.footR]]){
    const pa=this.boneWorld(a,new THREE.Vector3()),pb=this.boneWorld(b,new THREE.Vector3()),pc=this.boneWorld(c,new THREE.Vector3());
    const ang=pa.sub(pb).angleTo(pc.sub(pb))*180/Math.PI;
    if(ang<12||ang>178)this.limitViol++;}
@@ -1132,11 +1193,15 @@ function buildDefChips(elId,sel,cb){const el=$(elId);el.innerHTML='';
 buildDefChips('defP',selDefP,k=>selDefP=k);buildDefChips('defE',selDefE,k=>selDefE=k);
 function buildTplChips(elId,sel,cb){const el=$(elId);el.innerHTML='';
  for(const k in TEMPLATES){const c=document.createElement('div');c.className='chip'+(k===sel?' on':'');
-  c.textContent=TEMPLATES[k].name;c.title=TEMPLATES[k].slots+' CAW slots in boss data';
+  const t=TEMPLATES[k];
+  c.textContent=t.name+(t.real?' · REAL MESH':' · SUBSTITUTE');
+  c.title=t.real?'Real western-heart template mesh (MB-Lab bake, AGPL-3.0), lazy-loaded'
+   :(t.slots+' CAW slots in boss data — parametric substitute, no mesh exists');
   c.onclick=()=>{cb(k);buildTplChips(elId,k,cb);};el.appendChild(c);}}
 buildTplChips('tplP',selTplP,k=>selTplP=k);buildTplChips('tplE',selTplE,k=>selTplE=k);
 // ---------- main loop ----------
 function animate(){requestAnimationFrame(animate);
+ if(window.__freezeAll){renderer.render(scene,camera);return;}
  const dt=Math.min(clock.getDelta(),.1);
  if(player&&enemy){
   if((mode==='fight'||mode==='octagon')&&playing){
@@ -1171,6 +1236,7 @@ function animate(){requestAnimationFrame(animate);
    else player.applyPose(P);}
   for(const f of lineup){f.t+=dt;f.root.rotation.y=f.face;f.applyPose(stancePose(f.st,f.seed,f.t,false));}
   // camera
+  if(window.__freezeCam){renderer.render(scene,camera);return;}
   let target,dist=8.2;
   if(mode==='styles'){target=new THREE.Vector3(0,1.15,.4);dist=11.5;
    camera.position.set(0,2.3,dist);camera.lookAt(target);}
@@ -1202,15 +1268,17 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  template=gltf.scene;boneNames=[];
  template.traverse(o=>{if(o.isBone)boneNames.push(o.name);});
  player=new Fighter(selP,0xffffff,4242);enemy=new Fighter(selE,0xffe8e8,777);
+ window.__boot.step('Loading real template bodies…');
+ await Promise.all([player.setTemplate(selTplP),enemy.setTemplate(selTplE)]);
  player.root.position.set(-1.1,RING_Y,0);player.face=Math.PI/2;
  enemy.root.position.set(1.1,RING_Y,0);enemy.face=-Math.PI/2;
- window.__bootDone=true;$('loadMsg').textContent='Base fighter ready — 175 joints · pick a mode';
+ window.__bootDone=true;$('loadMsg').textContent='Real template bodies ready — pick a mode';
  window.__lab={get player(){return player},get enemy(){return enemy},get mode(){return mode},
-  STYLES,ACTIONS,GAIT,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
+  STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
   setCamYaw(v){camYaw=v},get camYaw(){return camYaw},boneNames,
   setStyles(p,e){selP=p;selE=e;},
   setDefense(p,e){selDefP=p;selDefE=e;if(player)player.defense=p;if(enemy)enemy.defense=e;},
-  setAIBoth(v){window.__aiBoth=!!v;},setTemplates(p,e){selTplP=p;selTplE=e;if(player)player.setTemplate(p);if(enemy)enemy.setTemplate(e);},
+  setAIBoth(v){window.__aiBoth=!!v;},setTemplates(p,e){selTplP=p;selTplE=e;return Promise.all([player?player.setTemplate(p):0,enemy?enemy.setTemplate(e):0]);},
   DEFENSES,FLOW_STYLE,SIGNATURES,TEMPLATES,BODY_REGIONS_2K26,ARSENAL,SIG_NAMES,STATE_GRAPH,arsenalFor,pickSignature,rangeState,setWrestlingState,gainFlow,legSlow,moveSpeedOf,
   ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
    trySubmission,escapeAttempt,standUp,playerSignature,playerClinchTakedown,clearPair,
