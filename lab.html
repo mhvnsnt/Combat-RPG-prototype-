@@ -33,6 +33,7 @@ h1{margin:4px 0 0;font-size:clamp(28px,6vw,52px);letter-spacing:2px;text-shadow:
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#37e05a,#b6ff5e);width:100%}
 .bar.st{height:9px}.bar.st i{background:#37c8ff}
 #banner{position:fixed;top:16%;left:0;right:0;text-align:center;font-size:clamp(24px,6vw,46px);font-weight:900;text-shadow:0 4px 0 #7a1020,0 8px 24px #000;z-index:15;pointer-events:none}
+#ctxPrompt{position:fixed;bottom:196px;left:50%;transform:translateX(-50%);z-index:15;background:rgba(10,14,32,.88);border:2px solid #ffd84d;border-radius:999px;padding:8px 18px;font-weight:900;font-size:15px;text-shadow:0 2px 4px #000;pointer-events:none;white-space:nowrap}
 #toast{position:fixed;bottom:170px;left:0;right:0;text-align:center;font-weight:bold;text-shadow:0 2px 6px #000;z-index:15;pointer-events:none}
 #joy{position:fixed;left:18px;bottom:22px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.6);z-index:12;touch-action:none}
 #stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
@@ -81,7 +82,7 @@ a{color:#ffd84d}
  <div id="roundClock"></div>
  <div class="side" style="text-align:right"><div class="nm" id="nmE">RIVAL</div><div class="bar"><i id="hpE"></i></div><div class="bar st"><i id="stE"></i></div><div class="bar flow" id="flowBarE"><i id="flowE"></i></div><div class="zone" id="zoneE"></div></div>
 </div>
-<div id="banner"></div><div id="toast"></div>
+<div id="banner"></div><div id="toast"></div><div id="ctxPrompt" class="hidden"></div>
 <div id="nums" class="hidden"></div>
 <div id="topBtns" class="hidden">
  <button class="tbtn" id="btnSkel">SKELETON: OFF</button>
@@ -325,6 +326,47 @@ function clinchPose(st,seed,t,attacking){const P=stancePose(st,seed,t,false);
  P.chest[2]+=.08;P.head[2]+=.10;
  if(attacking){const k=Math.max(0,Math.sin(t*7));P.knR=[-.10,.78,.52*k+.1];P.ftR=[-.08,.42,.72*k];P.pelvis[1]-=.05;}
  return P;}
+
+// ---------- contextual setup poses (boss correction 2026-12-14: 619 only at ropes) ----------
+// draped: chest over MIDDLE rope, head/arms hanging OUTSIDE, butt/legs inside.
+// Local forward +Z = outward through the ropes; root sits .28m inside rope line,
+// so chest (z=+.28) lands exactly on the middle rope.
+function drapedPose(st,seed,t){const sway=Math.sin(t*2.4)*.02;
+ return {pelvis:[0,.94,-.16],spineLow:[0,.98,-.02],spineMid:[0,1.02,.14],chest:[sway,1.04,.28],
+  neck:[sway,.94,.44],head:[sway,.78,.56],shL:[.20,1.02,.30],shR:[-.20,1.02,.30],
+  elL:[.34,1.18,.34],elR:[-.34,1.18,.34],haL:[.30,1.42,.30],haR:[-.30,1.42,.30],
+  hipL:[.12,.92,-.18],hipR:[-.12,.92,-.18],knL:[.20,.52,-.30],knR:[-.20,.52,-.30],
+  ftL:[.22,.07,-.42],ftR:[-.22,.07,-.42]};}
+// cornered: slumped back into the buckles, arms draped over top ropes, head down.
+// Local forward +Z = facing ring center; corner is behind (-Z).
+function corneredPose(st,seed,t){const sway=Math.sin(t*2.0)*.015;
+ return {pelvis:[0,.80,-.10],spineLow:[0,.94,-.16],spineMid:[0,1.08,-.20],chest:[sway,1.20,-.22],
+  neck:[sway,1.30,-.18],head:[sway,1.34,-.06],shL:[.21,1.28,-.20],shR:[-.21,1.28,-.20],
+  elL:[.48,1.38,-.26],elR:[-.48,1.38,-.26],haL:[.72,1.44,-.30],haR:[-.72,1.44,-.30],
+  hipL:[.12,.78,-.10],hipR:[-.12,.78,-.10],knL:[.24,.44,.08],knR:[-.24,.44,.08],
+  ftL:[.26,.07,.22],ftR:[-.26,.07,.22]};}
+// seated on TOP turnbuckle (Spanish Fly / superplex setup): root raised by seq.
+function topBucklePose(st,seed,t){const sway=Math.sin(t*2.2)*.02;
+ return {pelvis:[0,.30,-.05],spineLow:[0,.46,-.08],spineMid:[0,.62,-.10],chest:[sway,.76,-.10],
+  neck:[sway,.90,-.08],head:[sway,1.02,-.02],shL:[.20,.84,-.10],shR:[-.20,.84,-.10],
+  elL:[.40,.62,-.16],elR:[-.40,.62,-.16],haL:[.52,.40,-.20],haR:[-.52,.40,-.20],
+  hipL:[.13,.28,-.05],hipR:[-.13,.28,-.05],knL:[.26,.26,.30],knR:[-.26,.26,.30],
+  ftL:[.28,-.28,.34],ftR:[-.28,-.28,.34]};}
+function groggyPose(st,seed,t){const P=stancePose(st,seed,t,false);
+ const sway=Math.sin(t*2.6)*.07;P.pelvis[0]+=sway;P.chest[0]+=sway*1.6;P.head[0]+=sway*2.2;
+ P.pelvis[1]-=.10;P.chest[1]-=.12;P.chest[2]+=.10;P.head[1]-=.20;P.head[2]+=.16;
+ P.haL=[.30,.78,.18];P.haR=[-.30,.74,.18];P.elL=[.38,1.02,.08];P.elR=[-.38,1.02,.08];
+ P.knL[1]-=.08;P.knR[1]-=.08;return P;}
+// 619 swing: body horizontal, hands gripping ropes (local +Z = outward through
+// ropes), legs extended sideways (+X) THROUGH the ropes toward draped opponent.
+function pose619Swing(t){const k=Math.sin(clamp(t,0,1)*Math.PI);
+ return {pelvis:[-.05,1.02+.10*k,.02],spineLow:[-.22,1.06+.10*k,.04],spineMid:[-.38,1.10+.10*k,.05],
+  chest:[-.52,1.14+.10*k,.06],neck:[-.66,1.17+.10*k,.06],head:[-.80,1.19+.10*k,.06],
+  shL:[-.52,1.22+.10*k,.06],shR:[-.50,1.06+.10*k,.06],
+  elL:[-.38,1.38,.20],elR:[-.24,1.34,.20],haL:[-.26,1.52,.30],haR:[.02,1.50,.30],
+  hipL:[-.02,1.00+.10*k,.04],hipR:[-.02,.94+.10*k,.00],
+  knL:[.48,.98+.08*k,.26],knR:[.48,.90+.08*k,.20],
+  ftL:[.96,.96+.06*k,.34],ftR:[.94,.86+.06*k,.28]};}
 
 // ---------- ground game: bodies VISUALLY on the mat ----------
 // Local space: forward +Z, root at mat level. Bottom fighter lying: head -Z,
@@ -870,7 +912,8 @@ class Fighter{
 // FIGHTER vs FIGHTER body capsules + ENVIRONMENT bounds, penetration measured
 function fighterCollision(a,b){
  if(!COLL.enabled)return;
- if((a.action&&(a.action.pair||a.action.pairRecv))||(b.action&&(b.action.pair||b.action.pairRecv)))return; // paired clip owns spacing
+ if((a.action&&(a.action.pair||a.action.pairRecv||a.action.ctxSeq))||(b.action&&(b.action.pair||b.action.pairRecv||b.action.ctxSeq)))return; // paired/contextual clip owns spacing
+ if(a.setup||b.setup||a.whip||b.whip)return; // setup state owns position
  const ground=a.posState.startsWith('ground')||b.posState.startsWith('ground');
  const clinch=a.posState==='clinch'||b.posState==='clinch';
  const minD=ground?0.30:(clinch?0.44:0.58);
@@ -979,7 +1022,7 @@ const ACTIONS={
  mv_wmd:{clip:'mv_wmd',dur:2.33,contact:.39,dmg:19,range:1.05,zone:'head',catalogName:'W.M.D'},
  mv_slapjack:{clip:'jab',recv:'mv_slapjackRecv',dur:2.33,contact:.39,dmg:15,range:1,zone:'body',grapple:true,grabRange:1.35,catalogName:'Slapjack'},
  mv_m1916:{clip:'mv_m1916',dur:2.33,contact:.39,dmg:20,range:.95,zone:'head',grapple:true,grabRange:1.35,catalogName:'1916'},
- mv_f5:{clip:'suplex',recv:'mv_f5Recv',dur:2.33,contact:.55,dmg:24,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'F-5 1'},
+ mv_f5:{clip:'mv_f5',recv:'mv_f5Recv',dur:3.33,contact:.82,dmg:24,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'F-5 1'},
  mv_ko1:{clip:'stunner',recv:'mv_ko1Recv',dur:2.08,contact:.44,dmg:21,range:.95,zone:'head',grapple:true,grabRange:1.35,catalogName:'KO 1'},
  mv_ktfo:{clip:'mv_ktfo',dur:2.33,contact:.39,dmg:20,range:1.05,zone:'head',catalogName:'KTFO'},
  mv_m401k:{clip:'german',recv:'mv_m401kRecv',dur:2.1,contact:.33,dmg:20,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'401k'},
@@ -1002,6 +1045,14 @@ const ACTIONS={
  mv_roodebomb:{clip:'suplex',recv:'mv_roodebombRecv',dur:1.53,contact:.45,dmg:21,range:.95,zone:'body',grapple:true,grabRange:1.35,catalogName:'Roode Bomb'},
  mv_fightingspirit:{clip:'mv_fightingspirit',dur:1.52,contact:.5,dmg:8,range:1,zone:'body',catalogName:'Fighting Spirit Comeback'},
  mv_neverwakeup:{clip:'mv_neverwakeup',dur:2.15,contact:.43,dmg:16,range:.9,zone:'head',grapple:true,grabRange:1.3,catalogName:'Never Wake Up'},
+ // contextual setup/position moves (created, labeled substitute in MOVESET)
+ irish_whip:{clip:'tieup',dur:.7,contact:.5,dmg:0,range:.95,zone:'body',grapple:true,grabRange:1.45,created:true},
+ rope_choke:{clip:'tieup',dur:1.4,contact:.5,dmg:13,range:1.1,zone:'head',grapple:true,grabRange:1.6,created:true},
+ corner_splash:{clip:'spear',dur:1.1,contact:.55,dmg:16,range:1.4,zone:'body',launch:2.6,created:true},
+ corner_strike:{clip:'hook',dur:.5,contact:.55,dmg:11,range:1.05,zone:'head',created:true},
+ top_dive:{clip:'mv_m619',dur:1.6,contact:.62,dmg:20,range:1.6,zone:'body',launch:3.0,created:true},
+ ground_stomp:{clip:'heelkick',dur:.6,contact:.5,dmg:12,range:1.1,zone:'body',created:true},
+ tiger_feint:{clip:'mv_m619',dur:1.9,contact:.55,dmg:17,range:1.3,zone:'head',launch:3.0,created:true},
 };
 // ---------- EXPANSION ARSENAL: 5 signatures/finishers x 16 styles = 80 ----------
 // Each: distinct name + clip + timing/damage/range/zone/launch/state parameters.
@@ -1050,12 +1101,15 @@ for(const styleKey in SIG_NAMES){
 function arsenalFor(f){ // generative weighting: seed shuffles priority, all moves attemptable
  const ids=ARSENAL[f.styleKey].slice();const rnd=mulberry(f.seed.num*31+7);
  return ids.map(id=>[rnd(),id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);}
-function pickSignature(f){
+function pickSignature(f,opp){
+ opp=opp||(f===player?enemy:player);
  const ids=arsenalFor(f).filter(id=>{
   const st=ACTIONS[id].state;
-  return st==='stand'&&f.posState==='stand'||st===f.posState;});
- const pool=ids.length?ids:arsenalFor(f);
- f.sigStep=(f.sigStep||0)+1;const picked=pool[(f.sigStep-1)%pool.length];
+  if(!(st==='stand'&&f.posState==='stand'||st===f.posState))return false;
+  const ov=SIG_CATALOG_OVERRIDE[f.styleKey+':'+ARSENAL[f.styleKey].indexOf(id)];
+  return contextCheck(f,opp,ov||id).ok;});
+ if(!ids.length)return null; // no finisher in this context — caller falls back
+ f.sigStep=(f.sigStep||0)+1;const picked=ids[(f.sigStep-1)%ids.length];
  const ov=SIG_CATALOG_OVERRIDE[f.styleKey+':'+ARSENAL[f.styleKey].indexOf(picked)];
  return ov||picked;}
 
@@ -1074,14 +1128,14 @@ const MOVE_CATALOG=[
  ['KO 1','grapple_front','stunner',50601,'5DEA08B7CF01BB07'],['KTFO','grapple_front','stunner',50983,'97408759413911FF'],
  ['401k','grapple_front','german',50525,'6F7CE1500FFF862F'],['ATL','grapple_front','tieup',50193,'3E8261E91B030D96'],
  ['Prawn Hold','ground','tieup',50801,'163DB61FE0D29DE0'],['Rolling Pin','ground','tieup',50522,'97D8E0AB263F271E'],
- ['Steam Roller','ground','spear',18165,'A9A7C40D26CEACD2'],['619','corner','heelkick',33044,'6E521C9D35E1A773'],
- ['Snap DDT','corner','suplex',50169,'C6D001E7E029723B'],['Book End','corner','suplex',50354,'6A6B30C10837C212'],
- ['Repeating Low Kick','rope','heelkick',50449,'9BAA413880789C42'],['Pop-Up Penalty Kick','rope','heelkick',50090,'8AD5050C4CEFB223'],
- ['Spanish Fly','dive','spear',50346,'0AC9361785DC3F32'],['Corkscrew Enzuigiri','dive','heelkick',42684,'1145EF05ED012022'],
+ ['Steam Roller','ground','spear',18165,'A9A7C40D26CEACD2'],['619','ropes','heelkick',33044,'6E521C9D35E1A773'],
+ ['Snap DDT','grapple_front','suplex',50169,'C6D001E7E029723B'],['Book End','grapple_front','suplex',50354,'6A6B30C10837C212'],
+ ['Repeating Low Kick','strike_stand','heelkick',50449,'9BAA413880789C42'],['Pop-Up Penalty Kick','ground','heelkick',50090,'8AD5050C4CEFB223'],
+ ['Spanish Fly','toprope','spear',50346,'0AC9361785DC3F32'],['Corkscrew Enzuigiri','strike_stand','heelkick',42684,'1145EF05ED012022'],
  ['2K26 Spear 11','strike_run','spear',42552,'6C5DB425E1B121D4'],['Brogue Kick 2','strike_run','heelkick',42616,'1B787CCD8031015F'],
  ['Clothesline 14','strike_run','hook',42556,'1A77237F614677D2'],['Calf Kick 2','strike_run','heelkick',42626,'43ABB52B13C17E78'],
  ['2K26 Suplex 9','carry','suplex',15421,'25CF23FE3C614786'],['Roode Bomb','carry','suplex',50952,'31BD33A3474F2B92'],
- ['Fighting Spirit Comeback','taunt','idle',42560,'5FCFE5708653EE4B'],['Never Wake Up','taunt','idle',50185,'571FC8F5C8880446']];
+ ['Fighting Spirit Comeback','taunt','idle',42560,'5FCFE5708653EE4B'],['Never Wake Up','ground','idle',50185,'571FC8F5C8880446']];
 const MDICKIE_NAMES=['Collar-and-Elbow','Irish Whip','Body Toll','Sleeper Hold','Dragon Sleeper','Crossface Clutch',
  'Arm Bar','The Boston Crab','Turnbuckle Verdict','Mudhole Reckoning','Tree Of Woe Stomp','Corner Cable Choke'];
 const REAL_CLIP_MOVES={jab:'Gut Punch 2 (jab equivalent)',hook:'Fury Punch',uppercut:'European Uppercut 3',
@@ -1105,11 +1159,12 @@ let selBranchP=0,selBranchE=1;
 const SIG_CATALOG_OVERRIDE={'wrestler:0':'mv_f5','lucha:0':'mv_m619','lucha:4':'mv_spanishfly',
  'strongstyle:4':'mv_broguekick','striker:1':'mv_wmd','brawler:1':'mv_ktfo','karate:2':'mv_corkscrewenzuigiri',
  'mma:0':'mv_spear11','judo:0':'mv_m1916','kickboxing:1':'mv_repeatinglowkick'};
+assignContexts();
 const MOVESET={};
 for(const styleKey in STYLES){
  const st=STYLES[styleKey],off=styleKey.length*3,cat=(c,i)=>MOVE_CATALOG.filter(m=>m[1]===c)[i%Math.max(1,MOVE_CATALOG.filter(m=>m[1]===c).length)];
  const M=[];
- const add=(name,kind,state,clip,real,action)=>M.push({name,kind,state,clip,real:!!real,action:action||clip});
+ const add=(name,kind,state,clip,real,action)=>M.push({name,kind,state,clip,real:!!real,action:action||clip,context:(ACTIONS[action||clip]&&ACTIONS[action||clip].context)||state});
  add(REAL_CLIP_MOVES.jab,'strike-far','stand','jab',1,'jab');
  add(cat('strike_stand',off)[0],'strike-mid','stand',ACTIONS[CATALOG_ACTION[cat('strike_stand',off)[0]]].clip,1,CATALOG_ACTION[cat('strike_stand',off)[0]]);
  add(REAL_CLIP_MOVES.hook,'strike-pocket','stand','hook',1,'hook');
@@ -1120,8 +1175,8 @@ for(const styleKey in STYLES){
  add(cat('grapple_front',off)[0],'grapple-front','stand',ACTIONS[CATALOG_ACTION[cat('grapple_front',off)[0]]].clip,1,CATALOG_ACTION[cat('grapple_front',off)[0]]);
  add(REAL_CLIP_MOVES.suplex,'grapple-front','stand','suplex',1,'suplex');
  add(REAL_CLIP_MOVES.german,'grapple-back','stand','german',1,'german');
- add(cat('corner',off)[0],'grapple-corner/buckle','clinch',ACTIONS[CATALOG_ACTION[cat('corner',off)[0]]].clip,1,CATALOG_ACTION[cat('corner',off)[0]]);
- add(cat('rope',off)[0],'grapple-ropes/cage','clinch',ACTIONS[CATALOG_ACTION[cat('rope',off)[0]]].clip,1,CATALOG_ACTION[cat('rope',off)[0]]);
+ add('Corner Splash / Buckle Attack (created)','grapple-corner/buckle','corner','spear',0,'corner_splash');
+ add(styleKey==='lucha'?'619 (ropes only)':'Rope Choke on draped opponent (created)','grapple-ropes','ropes-draped',styleKey==='lucha'?'mv_m619':'tieup',styleKey==='lucha'?1:0,styleKey==='lucha'?'mv_m619':'rope_choke');
  add(MDICKIE_NAMES[off%MDICKIE_NAMES.length]+' (Empire)','clinch','clinch','tieup',0,'clinch');
  add('Clinch Knee / Plum Knee','clinch-strike','clinch','heelkick',0,'clinchKnee');
  add('Double-Leg Takedown','takedown','stand','spear',0,'takedown');
@@ -1135,11 +1190,11 @@ for(const styleKey in STYLES){
    ['suplex','german','stunner','spear'].includes(ACTIONS[id].clip)&&ACTIONS[id].arsenalName.includes('SUPLEX'),id);}
  add('Reversal (timed Y)','reversal','stand','hook',0,'reversal');
  add('Counter Strike','counter','stand','uppercut',0,'uppercut');
- add(cat('taunt',off)[0],'taunt','stand',ACTIONS[CATALOG_ACTION[cat('taunt',off)[0]]].clip,1,CATALOG_ACTION[cat('taunt',off)[0]]);
+ add('Fighting Spirit Comeback (groggy self)','taunt','self-groggy','mv_fightingspirit',1,'mv_fightingspirit');
  add(REAL_CLIP_MOVES.getupBack,'getup','down','getupBack',1,'getup');
  add(cat('ground',off)[0],'ground-move','groundTop',ACTIONS[CATALOG_ACTION[cat('ground',off)[0]]].clip,1,CATALOG_ACTION[cat('ground',off)[0]]);
  add(cat('carry',off)[0],'grapple-carry','stand',ACTIONS[CATALOG_ACTION[cat('carry',off)[0]]].clip,1,CATALOG_ACTION[cat('carry',off)[0]]);
- add(cat('dive',off)[0],'dive','stand',ACTIONS[CATALOG_ACTION[cat('dive',off)[0]]].clip,1,CATALOG_ACTION[cat('dive',off)[0]]);
+ add(styleKey==='lucha'?'Spanish Fly (top rope only)':'Top-Rope Dive (created)','dive','top-rope',styleKey==='lucha'?'mv_spanishfly':'mv_m619',styleKey==='lucha'?1:0,styleKey==='lucha'?'mv_spanishfly':'top_dive');
  const CREATED=['elbow','knee','legkick','bodyhook','chop','headbutt','forearm','superkick','enzuigiri','dropkick','clothesline','spinningbackfist'];
  for(let i=0;i<3;i++){const c=CREATED[(off+i*2)%CREATED.length];
   add(c.toUpperCase()+' (created)','strike-created','stand',ACTIONS[c].clip,0,c);}
@@ -1148,13 +1203,201 @@ for(const styleKey in STYLES){
 function movesetStats(){let real=0,sub=0;for(const k in MOVESET)for(const m of MOVESET[k])(m.real?real++:sub++);
  return {styles:Object.keys(MOVESET).length,perStyle:MOVESET[Object.keys(MOVESET)[0]].length,
   total:real+sub,real,substitute:sub,fetchList:FETCH_LIST.length};}
+// ---------- CONTEXTUAL MOVE SYSTEM (boss correction 2026-12-14 22:19) ----------
+// Every move has a REQUIRED context, enforced in startAction for player + AI.
+// 619 only vs opponent draped on ropes (or corner tiger-feint variant);
+// Spanish Fly only top-rope/corner; dives top/apron; ground moves only vs
+// downed; corner moves only cornered; running strikes only while running;
+// German only from behind; finishers need groggy opponent or Flow State.
+const ROPE_LINE=4.4; // ropes at |x|/|z| = 4.4, posts at corners
+function assignContexts(){
+ const T={ // action id -> [context, label]
+  jab:['center','standing opponent'],hook:['center','standing opponent'],
+  uppercut:['center','standing opponent'],heelkick:['center','standing opponent'],
+  tieup:['center','standing opponent'],stunner:['groggy','groggy opponent or Flow'],
+  suplex:['center','standing opponent'],german:['back-turned','behind opponent'],
+  spear:['running','attacker running'],weapon:['center','standing opponent'],
+  elbow:['center','standing'],knee:['center','standing'],legkick:['center','standing'],
+  bodyhook:['center','standing'],chop:['center','standing'],headbutt:['center','standing'],
+  forearm:['center','standing'],superkick:['center','standing'],enzuigiri:['center','standing'],
+  dropkick:['running','attacker running'],clothesline:['running','attacker running'],
+  spinningbackfist:['center','standing'],
+  mv_heartpunch:['center','standing grapple'],mv_lastshot:['groggy','kneeling/groggy opponent'],
+  mv_wmd:['center','standing strike'],mv_slapjack:['center','standing grapple'],
+  mv_m1916:['center','standing grapple'],mv_f5:['groggy','groggy opponent or Flow'],
+  mv_ko1:['groggy','groggy opponent or Flow'],mv_ktfo:['center','standing strike'],
+  mv_m401k:['center','standing grapple'],mv_atl:['center','standing grapple'],
+  mv_prawnhold:['ground-down','opponent down (pin)'],mv_rollingpin:['ground-down','opponent down (pin)'],
+  mv_steamroller:['ground-down','opponent down'],mv_m619:['ropes-draped','opponent DRAPED ON ROPES'],
+  mv_snapddt:['center','standing grapple'],mv_bookend:['center','standing grapple'],
+  mv_repeatinglowkick:['center','standing strike'],mv_popupkick:['ground-down','opponent down/rising'],
+  mv_spanishfly:['top-rope','opponent cornered on top buckle'],
+  mv_corkscrewenzuigiri:['center','standing strike'],
+  mv_spear11:['running','attacker running'],mv_broguekick:['running','attacker running / groggy'],
+  mv_clothesline14:['running','attacker running'],mv_calfkick:['running','attacker running'],
+  mv_suplex9:['center','standing grapple'],mv_roodebomb:['center','standing grapple'],
+  mv_fightingspirit:['self-groggy','self groggy/comeback'],mv_neverwakeup:['ground-down','opponent down'],
+  irish_whip:['center','standing grapple -> ropes/corner'],
+  rope_choke:['ropes-draped','opponent draped on ropes'],
+  corner_splash:['corner','opponent cornered'],corner_strike:['corner','opponent cornered'],
+  top_dive:['top-rope','opponent down near corner'],ground_stomp:['ground-down','opponent down'],
+  tiger_feint:['corner','opponent cornered (tiger feint)']};
+ for(const id in ACTIONS){const d=ACTIONS[id];
+  if(T[id]){d.context=T[id][0];d.contextLabel=T[id][1];continue;}
+  if(d.signature){ // arsenal signatures by name/state
+   const nm=(d.arsenalName||'').toUpperCase();
+   if(/TOPE|TORNILLO|DIVE/.test(nm)){d.context='apron';d.contextLabel='opponent at ropes/apron, attacker running';}
+   else if(/SPRINGBOARD/.test(nm)){d.context='ropes-draped';d.contextLabel='attacker springboards off ropes';}
+   else if(d.state==='groundTop'){d.context='ground-top';d.contextLabel='ground top control';}
+   else if(d.state==='clinch'){d.context='clinch';d.contextLabel='in clinch';}
+   else if(/CAGE/.test(nm)){d.context='cage';d.contextLabel='opponent pinned on cage';}
+   else if(/FLYING|RUNNING/.test(nm)){d.context='running';d.contextLabel='attacker running';}
+   else if(/GERMAN|BACK/.test(nm)&&d.clip==='german'){d.context='back-turned';d.contextLabel='behind opponent';}
+   else{d.context='groggy';d.contextLabel='groggy opponent or Flow State';}
+   continue;}
+  d.context='center';d.contextLabel='standing opponent';}
+ // legacy single sigs
+ for(const id of['sigWrestler','sigStriker','sigMMA','sigKarate','sigBrawler'])
+  if(ACTIONS[id]&&!ACTIONS[id].context){ACTIONS[id].context='groggy';ACTIONS[id].contextLabel='groggy opponent or Flow State';}
+}
+function isGroggy(f){return f&&(f.rocked>0||(f.hp<38&&f.posState==='stand'&&f.state!=='down'&&f.state!=='ko'));}
+function nearRopes(f){return Math.max(Math.abs(f.root.position.x),Math.abs(f.root.position.z))>3.55;}
+function nearCorner(f){return Math.abs(f.root.position.x)>3.3&&Math.abs(f.root.position.z)>3.3;}
+function isRunning(f){return f&&(f.runningT>0||(f.moving&&(f.speedNow||0)>2.6));}
+function behindOpponent(f,opp){ // attacker in opponent's back arc
+ const dx=f.root.position.x-opp.root.position.x,dz=f.root.position.z-opp.root.position.z;
+ const d=Math.hypot(dx,dz)||1;
+ return (Math.sin(opp.face)*dx+Math.cos(opp.face)*dz)/d<-0.25;}
+function contextCheck(f,opp,name){
+ const def=ACTIONS[name];if(!def)return{ok:false,reason:'unknown move'};
+ const ctx=def.context||'center';
+ const no=reason=>({ok:false,context:ctx,reason});
+ if(!opp)return ctx==='self-groggy'?{ok:true,context:ctx}:no('no opponent');
+ if(opp.state==='ko')return no('opponent is out');
+ const setup=opp.setup||null;
+ switch(ctx){
+  case 'ropes-draped':
+   if(mode==='octagon')return no('no ropes in the octagon');
+   if(name==='mv_m619'||name==='rope_choke')
+    return setup==='draped'?{ok:true,context:ctx}:no('needs opponent draped on the ropes — whip him into the ropes first');
+   return nearRopes(f)?{ok:true,context:ctx}:no('needs the ropes');
+  case 'corner':
+   if(mode==='octagon')return no('no corner in the octagon');
+   return setup==='cornered'?{ok:true,context:ctx}:no('needs opponent cornered — whip him into the corner first');
+  case 'top-rope':
+   if(mode==='octagon')return no('no top rope in the octagon');
+   if(name==='mv_spanishfly')
+    return setup==='cornered'?{ok:true,context:ctx}:no('Spanish Fly needs opponent seated on the top buckle (cornered)');
+   return (opp.state==='down'&&nearCorner(opp))||setup==='cornered'?{ok:true,context:ctx}
+    :no('dive needs opponent down near a corner');
+  case 'apron':
+   return (nearRopes(opp)||setup==='draped')&&isRunning(f)?{ok:true,context:ctx}
+    :no('dive needs opponent at the ropes and attacker running');
+  case 'ground-down':
+   return opp.state==='down'||opp.posState==='groundBottom'?{ok:true,context:ctx}
+    :no('ground move needs opponent down');
+  case 'ground-top':
+   return f.posState==='groundTop'?{ok:true,context:ctx}:no('needs ground top control');
+  case 'clinch':
+   return f.posState==='clinch'?{ok:true,context:ctx}:no('needs the clinch');
+  case 'cage':
+   return mode==='octagon'&&(opp.cagePinned||Math.hypot(opp.root.position.x,opp.root.position.z)>OCT_R-.9)
+    ?{ok:true,context:ctx}:no('needs opponent pinned on the cage');
+  case 'running':
+   if(opp.state==='down')return no('opponent is down');
+   return isRunning(f)||isGroggy(opp)?{ok:true,context:ctx}:no('running move — build speed first (hold Shift / keep moving)');
+  case 'back-turned':
+   return behindOpponent(f,opp)&&opp.posState==='stand'&&opp.state!=='down'?{ok:true,context:ctx}
+    :no('needs opponent back turned — get behind him');
+  case 'groggy':
+   return isGroggy(opp)||f.flowActive>0||setup==='cornered'||setup==='draped'?{ok:true,context:ctx}
+    :no('finisher needs a groggy opponent or Flow State');
+  case 'self-groggy':
+   return isGroggy(f)||f.hp<60?{ok:true,context:ctx}:no('comeback only when hurt/groggy');
+  default: // center: standing opponent, not in a setup state
+   if(setup)return no('opponent is '+setup+' — use the contextual move');
+   if(opp.state==='down')return no('opponent is down — ground move instead');
+   if(opp.posState!=='stand')return no('opponent not standing');
+   return{ok:true,context:ctx};}
+}
+function contextAudit(){const by={};let total=0;
+ for(const id in ACTIONS){const c=ACTIONS[id].context||'UNASSIGNED';by[c]=(by[c]||0)+1;total++;}
+ return{total,byContext:by,unassigned:by.UNASSIGNED||0,
+  catalog:Object.keys(ACTIONS).filter(k=>k.startsWith('mv_')).map(k=>({id:k,name:ACTIONS[k].catalogName,context:ACTIONS[k].context}))};}
+// setup states: draped on ropes / cornered / groggy — set by irish whip
+function ropeSideOf(pos){ // nearest rope side: outward normal + tangent
+ const ax=Math.abs(pos.x),az=Math.abs(pos.z);
+ if(az>=ax){const nz=Math.sign(pos.z)||1;return{nx:0,nz,tx:-nz,tz:0,side:pos.z>=0?'south':'north'};}
+ const nx=Math.sign(pos.x)||1;return{nx,nz:0,tx:0,tz:nx,side:pos.x>=0?'east':'west'};}
+function setSetup(f,kind,by){
+ f.setup=kind;f.setupT=kind==='draped'?7:6;f.setupBy=by||null;f.action=null;f.vel.set(0,0,0);f.vy=0;
+ f.state='idle';f.blocking=false;
+ if(kind==='draped'){const sd=ropeSideOf(f.root.position);f.ropeSide=sd;
+  // root .28m inside rope line, chest on middle rope, facing OUTWARD
+  if(sd.nz!==0){f.root.position.z=sd.nz*(ROPE_LINE-.28);f.root.position.x=clamp(f.root.position.x,-3.4,3.4);}
+  else{f.root.position.x=sd.nx*(ROPE_LINE-.28);f.root.position.z=clamp(f.root.position.z,-3.4,3.4);}
+  f.root.position.y=RING_Y;f.face=Math.atan2(sd.nx,sd.nz);markState('ropes-draped');}
+ if(kind==='cornered'){const cx=Math.sign(f.root.position.x)||1,cz=Math.sign(f.root.position.z)||1;
+  f.corner={cx,cz};f.root.position.set(cx*3.85,RING_Y,cz*3.85);
+  f.face=Math.atan2(-cx,-cz);markState('cornered');}
+ logMove(by||f,'setup:'+kind);refreshHUD();}
+function clearSetup(f){if(f.setup){f.setup=null;f.setupT=0;f.ropeSide=null;f.corner=null;
+ f.root.position.y=RING_Y;}}
+function tryIrishWhip(f,opp,target){ // target 'ropes' | 'corner'
+ if(!opp||f.action||opp.setup||opp.posState!=='stand'||opp.state==='down'||opp.state==='ko')return false;
+ if(mode==='octagon'){toast('No ropes to whip into — cage clinch instead');return tryClinch(f,opp);}
+ const chk=grabCheck(f,opp,ACTIONS.irish_whip);
+ if(chk!=='ok'){markState('grapple-whiff');return startAttempt(f,opp,'irish_whip',ACTIONS.irish_whip,chk);}
+ faceToward(f,opp);
+ // whip direction: toward nearest ropes/corner in the direction opponent is thrown
+ let to,kind=target||'ropes';
+ if(kind==='corner'){const cx=Math.sign(opp.root.position.x+Math.sin(f.face))||1,
+   cz=Math.sign(opp.root.position.z+Math.cos(f.face))||1;
+  to=new THREE.Vector3(cx*3.85,RING_Y,cz*3.85);}
+ else{const sd=ropeSideOf(new THREE.Vector3(
+   opp.root.position.x+Math.sin(f.face)*2,0,opp.root.position.z+Math.cos(f.face)*2));
+  to=opp.root.position.clone();
+  if(sd.nz!==0)to.z=sd.nz*(ROPE_LINE-.28);else to.x=sd.nx*(ROPE_LINE-.28);
+  to.y=RING_Y;}
+ f.action={name:'irish_whip',def:ACTIONS.irish_whip,t:0,dur:.55,hitDone:true,opp,attempt:true};
+ f.state='grapple';f.stam=clamp(f.stam-10,0,100);
+ opp.whip={t:0,dur:clamp(opp.root.position.distanceTo(to)/5.2,.45,1.15),
+  from:opp.root.position.clone(),to,kind,by:f};
+ opp.state='whipped';opp.action=null;opp.blocking=false;
+ logMove(f,'irish whip to '+kind);toast('IRISH WHIP — into the '+(kind==='corner'?'corner':'ropes')+'!');
+ gainFlow(f,'grapple',8);markState('irish-whip');refreshHUD();return true;}
+// contextual prompt: what the buttons do RIGHT NOW (real-game style)
+function contextualPrompt(f,opp){
+ if(!f||!opp||!playing)return null;
+ if(opp.setup==='draped')return{context:'ropes-draped',
+  move:f.styleKey==='lucha'?'mv_m619':'rope_choke',
+  label:f.styleKey==='lucha'?'B/X: 619 — opponent draped on ropes!':'B: ROPE CHOKE — opponent draped!'};
+ if(opp.setup==='cornered')return{context:'corner',
+  move:f.styleKey==='lucha'?'mv_spanishfly':'corner_splash',
+  label:f.styleKey==='lucha'?'X: SPANISH FLY (top buckle) · B: corner splash':'B: CORNER SPLASH · X: top-rope dive'};
+ if(opp.state==='down')return{context:'ground-down',
+  move:nearCorner(opp)?'top_dive':'mv_steamroller',
+  label:nearCorner(opp)?'X: TOP-ROPE DIVE — he is down by the corner':'A/X: GROUND MOVE — he is down'};
+ if(isGroggy(opp))return{context:'groggy',move:pickSignature(f,opp),
+  label:'X: FINISHER — he is groggy!'};
+ if(isRunning(f))return{context:'running',move:'mv_clothesline14',
+  label:'A: RUNNING CLOTHESLINE · X: spear'};
+ if(nearRopes(opp)||nearCorner(opp))return{context:'setup',move:'irish_whip',
+  label:'Hold toward ropes/corner + B: IRISH WHIP setup'};
+ return{context:'center',move:null,label:'B: grapple · hold toward ropes + B: irish whip'};}
+function updateCtxPrompt(){
+ const el=$('ctxPrompt');if(!el)return;
+ if(!playing||mode==='aivai'||!player||!enemy){el.classList.add('hidden');return;}
+ const pr=contextualPrompt(player,enemy);
+ if(pr){el.textContent=pr.label;el.classList.remove('hidden');}
+ else el.classList.add('hidden');}
 const exercisedStates=new Set();
 function markState(s){exercisedStates.add(s);}
 const STATE_GRAPH=['far','mid','pocket','clinch:collar','clinch:plum','clinch:overunder','clinch:cagepin',
  'clinch:ropes','tieup','waistlock','facelock','buckle','apron','takedown-entry','sprawl',
  'ground:guard','ground:half','ground:side','ground:mount','ground:back','ground:turtle',
  'ground:northsouth','ground:legent','knockdown','getup','rocked','flow','ko','submission',
- 'grapple-attempt','grapple-whiff','grab-connect','strike-whiff','strike-blocked','counter-window','stance:pressure','stance:counter','stance:tired','stance:rocked','stance:flow','taunt'];
+ 'grapple-attempt','grapple-whiff','grab-connect','strike-whiff','strike-blocked','counter-window','stance:pressure','stance:counter','stance:tired','stance:rocked','stance:flow','taunt','irish-whip','ropes-draped','cornered','groggy','context:619','context:spanish-fly','context:top-dive','context:ground','context:running','context:back-turned'];
 function rangeState(f,opp){const d=dist(f,opp);return d>3?'far':d>1.8?'mid':'pocket';}
 function logMove(f,name){if(!f||!name)return;if(!f.moveLog)f.moveLog=new Set();if(!f.moveCounts)f.moveCounts={};
  f.moveLog.add(name);f.moveCounts[name]=(f.moveCounts[name]||0)+1;f.lastMove=name;}
@@ -1184,8 +1427,115 @@ function startPair(f,opp,name,def){
   opp.action={name:name+'Recv',def:{clip:recvClip,dur:actDur,contact:9,dmg:0},t:0,dur:actDur,hitDone:true,opp:f,recv:true,pairRecv:true};
   opp.state='grapple';opp.root.position.copy(anchor);opp.face=f.face;opp.vel.set(0,0,0);opp.vy=0;}
  return true;}
+// ---------- contextual sequences: 619 / Spanish Fly / top dive / corner splash ----------
+// Root motion + poses staged at the REAL place the move happens. Contact damage
+// only at the contact phase, only because contextCheck already passed.
+function ctxDamage(f,opp,def){
+ let dmg=def.dmg*(def.grapple?f.st.grappleDmg:f.st.strikeDmg)*f.seed.powerMul*(f.aiDriven?.6:1)
+  *(f.branch?f.branch.dmgMul:1);
+ if(f.flowActive>0)dmg*=1.22;
+ opp.hp-=dmg;opp.zones[def.zone]=(opp.zones[def.zone]||0)+dmg;
+ dmgNum(opp.root.position,'-'+Math.round(dmg),opp===player?'#ff5566':'#ffd84d');
+ gainFlow(f,'grapple',14);toast(f.st.name+' '+(def.catalogName||def.arsenalName||'move').toUpperCase()+' connects!');
+ if(opp.hp<=0){opp.hp=0;clearSetup(opp);opp.state='ko';opp.downT=999;
+  banner('K.O.! '+(opp===player?'RIVAL WINS':'YOU WIN'));}
+ refreshHUD();return dmg;}
+function startCtxSeq(f,opp,name,def){
+ const sd=opp.ropeSide||ropeSideOf(opp.root.position);
+ const seq={name,def,t:0,dur:name==='mv_m619'?2.3:name==='mv_spanishfly'?2.6:name==='top_dive'?1.9:1.25,
+  hitDone:false,opp,ctxSeq:name,from:f.root.position.clone(),oppFrom:opp.root.position.clone(),
+  sd,corner:opp.corner||{cx:Math.sign(opp.root.position.x)||1,cz:Math.sign(opp.root.position.z)||1}};
+ f.action=seq;f.state='grapple';f.vel.set(0,0,0);
+ if(name==='mv_spanishfly'){ // opponent seated on top buckle, attacker climbs beside him
+  opp.root.position.set(seq.corner.cx*3.95,RING_Y+1.02,seq.corner.cz*3.95);
+  opp.face=Math.atan2(-seq.corner.cx,-seq.corner.cz);markState('context:spanish-fly');}
+ if(name==='mv_m619')markState('context:619');
+ if(name==='top_dive')markState('context:top-dive');
+ logMove(f,def.catalogName||name);refreshHUD();return true;}
+function updateCtxSeq(f,dt){ // returns pose P or null when seq ends
+ const a=f.action,opp=a.opp,def=a.def;a.t+=dt;const ph=clamp(a.t/a.dur,0,1);
+ const sd=a.sd;
+ if(a.ctxSeq==='mv_m619'||a.ctxSeq==='tiger_feint'){
+  // run to ropes beside draped opponent, grab ropes, swing legs THROUGH ropes
+  const grab=new THREE.Vector3(
+   opp.root.position.x+sd.tx*1.05-sd.nx*.30,RING_Y,opp.root.position.z+sd.tz*1.05-sd.nz*.30);
+  f.face=Math.atan2(sd.nx,sd.nz);
+  if(ph<.34){const k=ph/.34,e=k*k*(3-2*k);
+   f.root.position.lerpVectors(a.from,grab,e);f.root.position.y=RING_Y;
+   f.moving=true;f.speedNow=4.6;
+   return gaitPose(f,dt,4.6);}
+  f.moving=false;
+  const k=clamp((ph-.34)/.66,0,1),swing=Math.sin(k*Math.PI);
+  // root sweeps along rope line past opponent; body horizontal through ropes
+  const along=lerp(1.05,-.55,k);
+  f.root.position.set(opp.root.position.x+sd.tx*along-sd.nx*(.30-.42*swing),
+   RING_Y+.18*swing,opp.root.position.z+sd.tz*along-sd.nz*(.30-.42*swing));
+  if(!a.hitDone&&k>=.52){a.hitDone=true;ctxDamage(f,opp,def);
+   clearSetup(opp); // kicked off the ropes, falls back into the ring
+   opp.vel.set(-sd.nx*3.2,0,-sd.nz*3.2);opp.vy=2.6;
+   if(opp.hp>0){opp.state='down';opp.downT=2.0;}
+   banner('619!',1300);}
+  if(ph>=1){f.action=null;f.state='idle';f.root.position.y=RING_Y;
+   f.root.position.x=clamp(f.root.position.x,-4.0,4.0);
+   f.root.position.z=clamp(f.root.position.z,-4.0,4.0);return null;}
+  return pose619Swing(k);}
+ if(a.ctxSeq==='mv_spanishfly'){
+  const cx=a.corner.cx,cz=a.corner.cz;
+  const top=new THREE.Vector3(cx*3.55,RING_Y+1.02,cz*3.55);
+  const land=new THREE.Vector3(cx*2.15,RING_Y,cz*2.15);
+  f.face=Math.atan2(-cx,-cz);
+  if(ph<.36){const k=ph/.36,e=k*k*(3-2*k); // climb the buckles
+   f.root.position.lerpVectors(a.from,top,e);
+   return blendPose(stancePose(f.st,f.seed,f.t,false),topBucklePose(f.st,f.seed,f.t),e);}
+  const k=clamp((ph-.36)/.64,0,1),arc=Math.sin(k*Math.PI);
+  f.root.position.lerpVectors(top,land,k);f.root.position.y=RING_Y+1.02*(1-k)+arc*.55;
+  opp.root.position.lerpVectors(new THREE.Vector3(cx*3.95,RING_Y+1.02,cz*3.95),
+   new THREE.Vector3(cx*1.75,RING_Y,cz*1.75),k);
+  opp.root.position.y=RING_Y+1.02*(1-k)+arc*.55;
+  opp.action={name:'spanishFlyRecv',def:{clip:'suplexRecv',dur:.2,contact:9,dmg:0},
+   t:0,dur:9,hitDone:true,opp:f,recv:true,ctxRecv:'flip',flipK:k};
+  if(!a.hitDone&&k>=.92){a.hitDone=true;ctxDamage(f,opp,def);
+   clearSetup(opp);opp.action=null;opp.root.position.y=RING_Y;
+   if(opp.hp>0){opp.state='down';opp.downT=2.2;}banner('SPANISH FLY!',1400);}
+  if(ph>=1){f.action=null;f.state='idle';f.root.position.y=RING_Y;return null;}
+  const cp=clipPose('mv_spanishfly',k*(CLIPS.mv_spanishfly?CLIPS.mv_spanishfly.dur:1));
+  return cp?blendPose(lyingPose(),cp,.65):lyingPose();}
+ if(a.ctxSeq==='top_dive'){
+  const cx=a.corner.cx,cz=a.corner.cz;
+  const top=new THREE.Vector3(cx*3.8,RING_Y+1.35,cz*3.8);
+  if(ph<.38){const k=ph/.38,e=k*k*(3-2*k);
+   f.root.position.lerpVectors(a.from,top,e);f.face=Math.atan2(-cx,-cz);
+   return blendPose(stancePose(f.st,f.seed,f.t,false),topBucklePose(f.st,f.seed,f.t),e);}
+  const k=clamp((ph-.38)/.62,0,1),arc=Math.sin(k*Math.PI);
+  f.root.position.lerpVectors(top,a.oppFrom,k);
+  f.root.position.y=RING_Y+1.35*(1-k)+arc*.5;
+  faceToward(f,opp);
+  if(!a.hitDone&&k>=.9){a.hitDone=true;ctxDamage(f,opp,def);
+   if(opp.hp>0){opp.state='down';opp.downT=2.0;}banner('TOP-ROPE DIVE!',1300);}
+  if(ph>=1){f.action=null;f.state='idle';f.root.position.y=RING_Y;return null;}
+  return lyingPose();}
+ if(a.ctxSeq==='corner_splash'||a.ctxSeq==='corner_strike'){
+  const target=opp.root.position.clone();
+  target.x-=Math.sin(f.face)*.55;target.z-=Math.cos(f.face)*.55;target.y=RING_Y;
+  faceToward(f,opp);
+  if(ph<.55){const k=ph/.55,e=k*k*(3-2*k);
+   f.root.position.lerpVectors(a.from,target,e);f.moving=true;f.speedNow=4.4;
+   return gaitPose(f,dt,4.4);}
+  f.moving=false;
+  if(!a.hitDone){a.hitDone=true;ctxDamage(f,opp,def);
+   opp.vel.set(Math.sin(f.face)*1.6,0,Math.cos(f.face)*1.6);
+   if(opp.hp>0&&a.ctxSeq==='corner_splash'){clearSetup(opp);opp.state='down';opp.downT=1.6;}}
+  if(ph>=1){f.action=null;f.state='idle';return null;}
+  const cp=clipPose(def.clip,ph*(CLIPS[def.clip]?CLIPS[def.clip].dur:1));
+  return cp?blendPose(stancePose(f.st,f.seed,f.t,false),cp,.8):stancePose(f.st,f.seed,f.t,false);}
+ return null;}
 function startAction(f,opp,name){
  const def=ACTIONS[name];if(!def||f.action||f.state==='down'||f.state==='ko')return false;
+ if(f.setup||f.whip)return false; // draped/cornered/being whipped: cannot act
+ const ctx=contextCheck(f,opp,name);
+ if(!ctx.ok){ // CONTEXT TRUTH: wrong place = move does not happen, no stamina spent
+  toast((def.catalogName||def.arsenalName||name)+' — '+ctx.reason);
+  logMove(f,name+' (wrong context: '+ctx.context+')');markState('context-blocked');return false;}
  const cost=def.signature?(f.flowActive>0?8:20):def.grapple?16:9;
  if(f.stam<cost){toast('Not enough stamina');return false;}f.stam-=cost;
  if(def.signature&&f.flowActive>0){f.flow=Math.max(0,f.flow-55);toast('⚡ '+SIGNATURES[name]);}
@@ -1197,6 +1547,16 @@ function startAction(f,opp,name){
   const base=def.signature?.10:def.grapple?.20:.16;
   const rate=base*(0.6+opp.st.ai.block+opp.st.ai.grapple*.6);
   if(Math.random()<rate)opp.reversalWindow=def.grapple?.9:.55;}
+ if(['mv_m619','tiger_feint','mv_spanishfly','top_dive','corner_splash','corner_strike'].includes(name)){
+  if(opp)faceToward(f,opp);return startCtxSeq(f,opp,name,def);}
+ if(def.context==='self-groggy'){ // comeback taunt: self buff, no opponent contact
+  f.action={name,def:Object.assign({},def,{dmg:0,contact:9}),t:0,dur:1.5,hitDone:true,opp};
+  f.state='strike';f.stam=clamp(f.stam+35,0,100);f.flow=clamp(f.flow+40,0,100);
+  banner('FIGHTING SPIRIT!',1400);refreshHUD();return true;}
+ if(def.grapple&&def.context==='ground-down'){
+  // ground grapple vs downed opponent: contact is the grab, pair clip plays on him
+  if(dist(f,opp)>1.7)return startAttempt(f,opp,name,def,'out-of-range');
+  faceToward(f,opp);markState('context:ground');return startPair(f,opp,name,def);}
  if(def.grapple){
   // Paired/grapple animation plays ONLY after a successful grab connect.
   const chk=grabCheck(f,opp,def);
@@ -1286,13 +1646,34 @@ function resolveHit(f){
  } else {markState('strike-whiff');f.stam=clamp(f.stam-6,0,100);f.flow=clamp(f.flow-4,0,100); // whiffs cost stamina + Flow
   toast(a.name+' whiffs ('+d.toFixed(1)+'m)');refreshHUD();}}
 function playerStrike(){if(!playing||!player)return;player.aiDriven=false;
+ if(enemy.setup==='cornered'){startAction(player,enemy,'corner_strike');return;}
+ if(enemy.state==='down'){startAction(player,enemy,'ground_stomp');return;}
+ if(isRunning(player)){startAction(player,enemy,'mv_clothesline14');return;}
  const seq=[...player.st.combo,'elbow','legkick','bodyhook','knee'];
  const name=seq[player.comboStep%seq.length];player.comboStep++;
  startAction(player,enemy,name);}
-function playerHeavy(){if(!playing||!player)return;player.aiDriven=false;startAction(player,enemy,player.weapon?'weapon':player.st.heavy);}
+function playerHeavy(){if(!playing||!player)return;player.aiDriven=false;
+ const pr=contextualPrompt(player,enemy);
+ if(pr&&['ropes-draped','corner','ground-down','groggy'].includes(pr.context)&&pr.move){
+  startAction(player,enemy,pr.move);return;}
+ if(isRunning(player)){startAction(player,enemy,player.styleKey==='mma'?'mv_spear11':'spear');return;}
+ const heavy=player.weapon?'weapon':player.st.heavy;
+ if(!contextCheck(player,enemy,heavy).ok){ // e.g. stunner/spear without setup
+  startAction(player,enemy,'uppercut');return;}
+ startAction(player,enemy,heavy);}
 function playerGrapple(){if(!playing||!player)return;player.aiDriven=false;
- const pool=MOVESET[player.styleKey].filter(m=>m.kind.startsWith('grapple')).map(m=>m.action);
- const name=pool[player.comboStep%pool.length];player.comboStep++;
+ if(enemy.setup==='draped'){startAction(player,enemy,player.styleKey==='lucha'?'mv_m619':'rope_choke');return;}
+ if(enemy.setup==='cornered'){startAction(player,enemy,player.styleKey==='lucha'?'tiger_feint':'corner_splash');return;}
+ if(enemy.state==='down'){startAction(player,enemy,'mv_prawnhold');return;}
+ // hold toward ropes/corner + B = irish whip setup (real-game directional grapple)
+ const whipIntent=Math.abs(joyVec.x)>.45||Math.abs(joyVec.y)>.45||
+  keys['w']||keys['a']||keys['s']||keys['d'];
+ if(whipIntent&&mode!=='octagon'){
+  const cornerIntent=nearCorner(enemy)||(Math.abs(enemy.root.position.x)>2.6&&Math.abs(enemy.root.position.z)>2.6);
+  if(tryIrishWhip(player,enemy,cornerIntent?'corner':'ropes'))return;}
+ const pool=MOVESET[player.styleKey].filter(m=>m.kind.startsWith('grapple'))
+  .map(m=>m.action).filter(id=>ACTIONS[id]&&contextCheck(player,enemy,id).ok);
+ const name=pool.length?pool[player.comboStep%pool.length]:'tieup';player.comboStep++;
  startAction(player,enemy,name);}
 // ---------- UFC 6 MMA grappling: clinch / takedown / ground / submission ----------
 function setPair(a,b,state,pos){markState(state==='clinch'?'clinch:collar':'ground:'+(pos||'guard'));a.posState=state;b.posState=state;a.partner=b;b.partner=a;
@@ -1413,7 +1794,12 @@ function playerSignature(){if(!playing||!player)return;player.aiDriven=false;
  if(player.posState==='groundTop'){if(enemy.submitting)escapeAttempt(player);else trySubmission(player,enemy);return;}
  if(player.posState==='groundBottom'){escapeAttempt(player);return;}
  if(player.posState==='clinch'){clinchKnee(player,enemy);return;}
- const id=pickSignature(player);toast('⚡ '+ACTIONS[id].arsenalName);startAction(player,enemy,id);}
+ const pr=contextualPrompt(player,enemy);
+ if(pr&&['ropes-draped','corner','ground-down'].includes(pr.context)&&pr.move){
+  startAction(player,enemy,pr.move);return;}
+ const id=pickSignature(player,enemy);
+ if(!id){toast('No finisher here — groggy him or build FLOW first');playerHeavy();return;}
+ toast('⚡ '+(ACTIONS[id].catalogName||ACTIONS[id].arsenalName));startAction(player,enemy,id);}
 function playerClinchTakedown(){if(!playing||!player)return;player.aiDriven=false;
  if(player.posState==='clinch'){tryTakedown(player,enemy);return;}
  if(player.posState==='groundTop'){advancePosition(player,enemy);return;}
@@ -1439,7 +1825,10 @@ function sigOptions(f,opp,state,wMul){
  const cost=f.flowActive>0?8:20;
  if(f.stam<cost||f.t-(f.lastSigAt||-99)<2.0)return [];
  return arsenalFor(f).filter(id=>ACTIONS[id].state===state)
-  .map(id=>[ACTIONS[id].arsenalName,wMul,()=>startAction(f,opp,id)]);}
+  .map(id=>{const ov=SIG_CATALOG_OVERRIDE[f.styleKey+':'+ARSENAL[f.styleKey].indexOf(id)];
+   return ov||id;})
+  .filter(id=>contextCheck(f,opp,id).ok)
+  .map(id=>[ACTIONS[id].catalogName||ACTIONS[id].arsenalName,wMul,()=>startAction(f,opp,id)]);}
 function aiStandPick(f,opp,oct){
  const ai=f.st.ai,opts=[];
  const strikes=[...new Set([...f.st.combo,'jab','hook','uppercut','heelkick','elbow','knee','legkick','bodyhook','superkick','clothesline'])];
@@ -1456,8 +1845,12 @@ function aiStandPick(f,opp,oct){
  }
  const sigW=.22+(f.flow/100)*.40+(f.flowActive>0?.35:0); // Flow builds toward signatures, not a hard gate
  opts.push(...sigOptions(f,opp,'stand',sigW));
+ if(mode!=='octagon'&&dist(f,opp)<1.5&&!opp.setup)
+  opts.push(['irish whip',ai.grapple*(isGroggy(opp)?1.6:.55),
+   ()=>tryIrishWhip(f,opp,nearCorner(opp)?'corner':'ropes')]);
  const afford=opts.filter(o=>{const def=ACTIONS[o[0]];
-  if(!def)return true; // clinch/takedown/signature options gate themselves
+  if(!def)return true; // clinch/takedown/whip options gate themselves
+  if(!contextCheck(f,opp,o[0]).ok)return false; // AI obeys context truth
   return f.stam>=(def.grapple?16:9);});
  return pickWeighted(f,afford.length?afford:opts);}
 function aiThink(f,opp,dt){
@@ -1509,8 +1902,16 @@ function aiThink(f,opp,dt){
   f.moving=false;f.speedNow=0;
   if(Math.random()<ai.block*.4){f.blocking=true;f.blockT=.55;return;}
   aiStandPick(f,opp,true);return;}
+ if(f.setup||f.whip)return; // draped/cornered/whipped: cannot act
  if(f.action)return;
  f.aiCd-=dt;const d=dist(f,opp);faceToward(f,opp);
+ if(opp.setup||opp.state==='down'){ // contextual punish, approach first
+  if(d>(opp.setup==='draped'?2.6:1.5)){const sp=moveSpeedOf(f)*dt*1.25;
+   f.speedNow=moveSpeedOf(f)*1.25;f.moving=true;f.runningT=.4;
+   f.root.position.x+=Math.sin(f.face)*sp;f.root.position.z+=Math.cos(f.face)*sp;return;}
+  f.moving=false;if(f.aiCd>0)return;f.aiCd=1.0;
+  const pr=contextualPrompt(f,opp);
+  if(pr&&pr.move)startAction(f,opp,pr.move);return;}
  const ai=f.st.ai;
  if(d>f.st.strikeRange*.82){ // approach with style strafe
   const sp=moveSpeedOf(f)*dt,strafe=Math.sin(f.t*1.7)*ai.strafe;f.speedNow=moveSpeedOf(f);
@@ -1524,6 +1925,22 @@ function aiThink(f,opp,dt){
  aiStandPick(f,opp,false);}
 function updateFighter(f,opp,dt){
  f.t+=dt;
+ if(f.runningT>0)f.runningT-=dt;
+ if(f.moving&&(f.speedNow||0)>2.6)f.runningT=Math.max(f.runningT||0,.45);
+ if(f.setup){f.setupT-=dt;
+  if(f.setupT<=0){const was=f.setup;clearSetup(f);
+   toast(f.st.name+' fights free of the '+(was==='draped'?'ropes':'corner'));
+   // step back into the ring
+   f.root.position.x=clamp(f.root.position.x,-3.6,3.6);
+   f.root.position.z=clamp(f.root.position.z,-3.6,3.6);
+   if(opp)faceToward(f,opp);}}
+ if(f.whip){const w=f.whip;w.t+=dt;const k=clamp(w.t/w.dur,0,1),e=k*k*(3-2*k);
+  f.root.position.lerpVectors(w.from,w.to,e);f.root.position.y=RING_Y;
+  f.face=Math.atan2(w.to.x-w.from.x,w.to.z-w.from.z);f.moving=true;f.speedNow=5.2;
+  if(k>=1){f.whip=null;f.moving=false;setSetup(f,w.kind==='corner'?'cornered':'draped',w.by);
+   banner(w.kind==='corner'?'CORNERED!':'DRAPED ON THE ROPES!',1400);
+   toast(w.kind==='corner'?'Corner setup — splash / Spanish Fly / tiger feint'
+    :'Rope setup — '+(w.by&&w.by.styleKey==='lucha'?'619 time!':'rope attack time!'));}}
  if(f.seed){f.seed.stanceAuto=f.flowActive>0?'flow':f.rocked>0?'rocked':f.hp<32?'tired':null;
   if(f.seed.stanceAuto)markState('stance:'+f.seed.stanceAuto);}f.stam=clamp(f.stam+dt*(f.posState==='groundBottom'?7:13),0,100);
  if(f.flowActive>0){f.flowActive-=dt;f.flow=clamp(f.flow-dt*7,0,100);
@@ -1552,11 +1969,12 @@ function updateFighter(f,opp,dt){
  if(f.root.position.y>RING_Y||f.vy>0){f.vy-=17*dt;f.root.position.y+=f.vy*dt;
   if(f.root.position.y<=RING_Y){f.root.position.y=RING_Y;f.vy=0;
    if(f.state!=='ko'&&f.state!=='down'&&f.vel.length()>3.4){f.state='down';f.downT=1.4;}}}
- else f.root.position.y=RING_Y;
+ else if(!(f.action&&f.action.ctxSeq)&&!f.setup)f.root.position.y=RING_Y;
  if(mode==='octagon'){const rr=Math.hypot(f.root.position.x,f.root.position.z);
   if(rr>OCT_R){f.root.position.x*=OCT_R/rr;f.root.position.z*=OCT_R/rr;
    if(f.posState==='clinch')f.cagePinned=true;}} // cage wall collision / fence pin
- else{f.root.position.x=clamp(f.root.position.x,-4.15,4.15);
+ else if(!(f.action&&f.action.ctxSeq)&&!f.setup&&!f.whip){
+  f.root.position.x=clamp(f.root.position.x,-4.15,4.15);
   f.root.position.z=clamp(f.root.position.z,-4.15,4.15);}
  f.root.rotation.y=f.face;
  // action timer in ground/clinch (pose stays ground/clinch; hit still resolves)
@@ -1573,7 +1991,13 @@ function updateFighter(f,opp,dt){
    P=cp?blendPose(lyingPose(),cp,clamp(f.getup.t/1.5,0,1)):lyingPose();
    if(f.getup.t>=1.5){f.getup=null;f.state='idle';}}
   else P=lyingPose();
- } else if(f.sprawlT>0){P=sprawlPose(f.st,f.seed,f.t);}
+ } else if(f.action&&f.action.ctxSeq){P=updateCtxSeq(f,dt)||stancePose(f.st,f.seed,f.t,false);}
+ else if(f.action&&f.action.ctxRecv){P=lyingPose();}
+ else if(f.setup==='draped'){P=drapedPose(f.st,f.seed,f.t);}
+ else if(f.setup==='cornered'){P=(opp&&opp.action&&opp.action.ctxSeq==='mv_spanishfly')
+   ?topBucklePose(f.st,f.seed,f.t):corneredPose(f.st,f.seed,f.t);}
+ else if(f.whip){P=gaitPose(f,dt,5.2);}
+ else if(f.sprawlT>0){P=sprawlPose(f.st,f.seed,f.t);}
  else if(f.posState==='clinch'){P=clinchPose(f.st,f.seed,f.t,f.clinchAttack>0);}
  else if(f.submitting&&f.partner){P=subAttackerPose(f.subType||'armbar',f.t);}
  else if(f.partner&&f.partner.submitting){P=subDefenderPose(f.partner.subType||'armbar',f.t);}
@@ -1616,7 +2040,8 @@ function updateFighter(f,opp,dt){
  } else if(f.blocking){P=blockPose(f.st,f.seed,f.t);}
  else if(f.moving){
   P=gaitPose(f,dt,f.speedNow||f.st.moveSpeed);
- } else P=stancePose(f.st,f.seed,f.t,false);
+ } else if(isGroggy(f)&&f.posState==='stand'){markState('groggy');P=groggyPose(f.st,f.seed,f.t);}
+ else P=stancePose(f.st,f.seed,f.t,false);
  if(f.chair)f.chair.visible=!!(f.action&&(f.action.name==='weapon'||f.action.def.weaponVisual));
  f.applyPose(P);
  if(f.action&&opp&&Math.abs(f.action.t/f.action.dur-f.action.def.contact)<.25)strikeContact(f,opp);
@@ -1678,7 +2103,7 @@ function resetFighters(){
  for(const [f,x,face] of [[player,-1.6,Math.PI/2],[enemy,1.6,-Math.PI/2]]){
   f.hp=100;f.stam=100;f.state='idle';f.action=null;f.vel.set(0,0,0);f.vy=0;f.comboStep=0;
   f.flow=0;f.flowActive=0;f.zones={head:0,body:0,leg:0};f.posState='stand';f.groundPos=null;
-  f.partner=null;f.subProg=0;f.submitting=false;f.rocked=0;f.sprawlT=0;f.blocking=false;f.getup=null;f.moveLog=new Set();f.moveCounts={};f.lastMove='';f.lastSigAt=-99;f.escapeCd=0;f.paybackUsed=false;f.sigStep=0;
+  f.partner=null;f.subProg=0;f.submitting=false;f.rocked=0;f.sprawlT=0;f.blocking=false;f.getup=null;f.setup=null;f.setupT=0;f.whip=null;f.ropeSide=null;f.corner=null;f.runningT=0;f.moveLog=new Set();f.moveCounts={};f.lastMove='';f.lastSigAt=-99;f.escapeCd=0;f.paybackUsed=false;f.sigStep=0;
   f.root.position.set(x,RING_Y,0);f.face=face;f.root.visible=true;}
  camYaw=Math.PI/2;camDistS=8.2;camPitchS=camPitch;camTargetYS=1.25;camYawOffS=0;refreshHUD();}
 function startMode(m){
@@ -1721,7 +2146,7 @@ $('cardCity').onclick=()=>{location.href='index.html';};
 function showMoveset(){const k=selP,M=MOVESET[k],st=movesetStats();
  $('nums').classList.remove('hidden');
  $('nums').textContent=STYLES[k].name+' MOVESET — '+M.length+' moves ('+st.real+' real-clip / '+st.substitute+' substitute across 16 styles)\n'+
-  M.map(m=>(m.real?'● ':'○ ')+m.name+' ['+m.kind+'/'+m.state+']').join('\n')+
+  M.map(m=>(m.real?'● ':'○ ')+m.name+' ['+m.kind+' · needs: '+((ACTIONS[m.action]||{}).contextLabel||m.context)+']').join('\n')+
   '\n● real AnimIT clip · ○ procedural substitute (payload fetch list in FIGHTER_LAB.md)';}
 $('cardMoves').onclick=()=>{showGameUI(true);$('joy').classList.add('hidden');$('btns').classList.add('hidden');showMoveset();banner('MOVESET — '+STYLES[selP].name);};
 $('btnMoves').onclick=()=>{if($('nums').classList.contains('hidden'))showMoveset();else $('nums').classList.add('hidden');};
@@ -1792,7 +2217,7 @@ function animate(){requestAnimationFrame(animate);
   if(mode==='fight'||mode==='aivai'||mode==='octagon'){
    lockPairPositions(dt);
    updateFighter(player,enemy,dt);updateFighter(enemy,player,dt);
-   lockPairPositions(dt);fighterCollision(player,enemy);refreshHUD();}
+   lockPairPositions(dt);fighterCollision(player,enemy);refreshHUD();updateCtxPrompt();}
   else if(mode==='rig'){player.t+=dt;
    const P=stancePose(player.st,player.seed,player.t,false);
    if(window.__rigPose==='rest'){player.resetBones();player.root.updateMatrixWorld(true);}
@@ -1869,7 +2294,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   setDefense(p,e){selDefP=p;selDefE=e;if(player)player.defense=p;if(enemy)enemy.defense=e;},
   setAIBoth(v){window.__aiBoth=!!v;},setTemplates(p,e){selTplP=p;selTplE=e;return Promise.all([player?player.setTemplate(p):0,enemy?enemy.setTemplate(e):0]);},
   DEFENSES,FLOW_STYLE,SIGNATURES,TEMPLATES,BODY_REGIONS_2K26,ARSENAL,SIG_NAMES,STATE_GRAPH,arsenalFor,pickSignature,rangeState,setWrestlingState,gainFlow,legSlow,moveSpeedOf,MOVESET,MOVE_CATALOG,FETCH_LIST,movesetStats,STANCE_MODES,exercisedStates,grabCheck,resolveReach,showMoveset,BRANCHES,BRANCH_NAMES,
-  COLL,strikeContact,fighterCollision,transferTo175,ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
+  COLL,strikeContact,fighterCollision,transferTo175,contextCheck,contextAudit,contextualPrompt,updateCtxPrompt,tryIrishWhip,setSetup,clearSetup,isGroggy,isRunning,behindOpponent,playerSignature,ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
    trySubmission,escapeAttempt,standUp,playerSignature,playerClinchTakedown,clearPair,
    get round(){return roundNum},get clock(){return roundClock},
    setClock(v){roundClock=v},get boutOver(){return boutOver}}};
