@@ -382,3 +382,25 @@ mesh, pre-existing), receiver pose error up to .196m on strike reactions.
   UFC poses remain procedural substitute.
 - Regression: strikes 10/10, pair 4-phase suplex+german, ground guard reached,
   zero console/page errors. Proof: proof-quality/.
+
+## Real jab equivalent wired (game10, 2026-12-14)
+Fetched payloads measured: Wind-Up Punch 2B7D03190E3C4899 is the RECEIVER
+track (move-clip-linkage pair index 1; pelvis falls to mat f70-90) — not
+usable as attacker jab. Gut Punch 2 36A7F80DB3AF0E69 is attacker (pair
+index 0); its lead-left segment is a head-grab reach (render-verified), so
+best straight equivalent wired as `jab` = rear-hand straight f64-93:
+straightness 0.778, peak hand speed 10.39 m/s, 1.17m forward travel to gut
+height, contact frame 80 = phase 0.55 matching action contact. Honest
+label: real 2K26 straight punch, rear-hand/body — not a true lead jab.
+Provenance in assets/clips.json.
+Guard/kipup hunt evidence: animit-move-map 8,321 rows = 0 'guard' hits;
+role-map = 0 guard/block/kip hits. Kip Up exists as motion 9150 (Instant
+Recovery - Supine) + Elbow & Kip Up 55130, status file-known, clip_hashes
+empty/unlinked — no decoded payload hash to fetch. Guard + kipup remain
+AKI/GEN substitute, labeled in clips.json provenance.
+Proof (proof-jab/): jab action connects (enemy HP 100->91.9), poseErr .026,
+limit violations 0, strikes 10/10, suplex+german pair regression receiver
+down, zero console/page errors. Ground takedown stuffed in final run
+(clinch held; flaky, previously guard reached). Screenshot viewed: straight
+punch extended toward opponent; template hand reads open, fist contact is
+resolveHit-based.
