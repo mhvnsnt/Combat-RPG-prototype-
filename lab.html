@@ -49,19 +49,28 @@ a{color:#ffd84d}
 </style></head><body>
 <div id="c"></div>
 <div id="menu" class="panel">
- <div class="sub">COMBAT RPG · MODELS · RIGS · STYLES</div><h1>FIGHTER LAB</h1>
- <div class="lab">YOUR STYLE</div><div class="chips" id="styleP"></div>
- <div class="lab">OPPONENT STYLE</div><div class="chips" id="styleE"></div>
- <div class="lab">TEMPLATE BODY — western-heart REAL MESHES + caw-templates-2k26 SUBSTITUTE shapes</div><div class="chips" id="tplP"></div>
- <div class="lab">OPPONENT TEMPLATE</div><div class="chips" id="tplE"></div>
- <div class="lab">YOUR DEFENSE (UFC 6+)</div><div class="chips" id="defP"></div>
- <div class="lab">OPPONENT DEFENSE</div><div class="chips" id="defE"></div>
- <div class="cards">
-  <div class="card" id="cardFight">FIGHT<small>You vs AI · A strike B grapple</small></div>
+ <div class="sub">COMBAT RPG · UFC 6 × WWE 2K26 × WRESTLING EMPIRE</div><h1>FIGHTER LAB</h1>
+ <div id="createScreen" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+  <div class="lab" style="font-size:18px;color:#ffd84d">CREATE FIGHTER</div>
+  <button class="tbtn" id="btnCreateBackTop" style="font-size:15px;padding:10px 30px">← BACK TO MAIN MENU</button>
+  <div class="lab">YOUR STYLE</div><div class="chips" id="styleP"></div>
+  <div class="lab">STYLE BRANCH</div><div class="chips" id="branchP"></div>
+  <div class="lab">OPPONENT STYLE</div><div class="chips" id="styleE"></div>
+  <div class="lab">TEMPLATE BODY — REAL MESHES + SUBSTITUTE shapes</div><div class="chips" id="tplP"></div>
+  <div class="lab">OPPONENT TEMPLATE</div><div class="chips" id="tplE"></div>
+  <div class="lab">YOUR DEFENSE</div><div class="chips" id="defP"></div>
+  <div class="lab">OPPONENT DEFENSE</div><div class="chips" id="defE"></div>
+  <button class="tbtn" id="btnCreateBack" style="font-size:16px;padding:12px 34px">← BACK</button>
+ </div>
+ <div class="cards" id="mainCards">
+  <div class="card" id="cardFight">WWE 2K26 RING<small>Ring mod · A strike B grapple · contact-truth grabs</small></div>
+  <div class="card" id="cardCreate" style="background:linear-gradient(160deg,#ff9a3d,#d81f3c 55%,#240b45)">CREATE FIGHTER<small>Style · branch · body · defense</small></div>
   <div class="card" id="cardAI">AI vs AI<small>Watch the styles fight</small></div>
   <div class="card" id="cardStyles">STYLES<small>All 5 stances side by side</small></div>
   <div class="card" id="cardRig">RIG CHECK<small>175-joint skeleton overlay</small></div>
-  <div class="card" id="cardOctagon">OCTAGON<small>UFC 6 · Flow State · MMA</small></div>
+  <div class="card" id="cardOctagon">UFC 6 OCTAGON<small>Octagon mod · Flow State · MMA</small></div>
+  <div class="card" id="cardCity" style="background:linear-gradient(160deg,#69e58a,#d81f3c 60%,#111)">WRESTLING EMPIRE<small>City mod · same moveset core</small></div>
+  <div class="card" id="cardMoves" style="background:linear-gradient(160deg,#ffd84d,#2743c7 60%,#111)">MOVESET<small>37 moves/style · stances · real vs substitute</small></div>
  </div>
  <div id="loadMsg">Loading base fighter…</div>
  <button id="retryBtn">RETRY LOADING</button>
@@ -77,6 +86,8 @@ a{color:#ffd84d}
 <div id="topBtns" class="hidden">
  <button class="tbtn" id="btnSkel">SKELETON: OFF</button>
  <button class="tbtn" id="btnSeed">NEW SEED</button>
+ <button class="tbtn" id="btnStance">STANCE: NEUTRAL</button>
+ <button class="tbtn" id="btnMoves">MOVESET</button>
  <button class="tbtn" id="btnMenu">MENU</button>
 </div>
 <div id="joy" class="hidden"><div id="stick"></div></div>
@@ -275,7 +286,17 @@ function clipPose(name,t){const c=CLIPS[name];if(!c)return null;const ks=c.keys;
 function blendPose(a,b,f){const out={};for(const r of ROLES){if(a[r]&&b[r])out[r]=[lerp(a[r][0],b[r][0],f),lerp(a[r][1],b[r][1],f),lerp(a[r][2],b[r][2],f)];else out[r]=(a[r]||b[r]||[0,1,0]).slice();}return out;}
 function rotY(p,ang){const c=Math.cos(ang),s=Math.sin(ang);return [p[0]*c+p[2]*s,p[1],-p[0]*s+p[2]*c];}
 // procedural stance from style numbers + per-fighter seed (generative layer)
+const STANCE_MODES={neutral:{guardH:0,hipH:0,bounce:1,lean:0,blade:0,guardF:0},
+ pressure:{guardH:-.05,hipH:-.03,bounce:.7,lean:.09,blade:-.06,guardF:.07},
+ counter:{guardH:.06,hipH:.02,bounce:1.25,lean:-.05,blade:.10,guardF:-.04},
+ tired:{guardH:-.16,hipH:-.05,bounce:.35,lean:.10,blade:-.04,guardF:-.06},
+ rocked:{guardH:-.22,hipH:-.07,bounce:.2,lean:.16,blade:-.10,guardF:-.10},
+ flow:{guardH:.03,hipH:-.01,bounce:1.6,lean:.04,blade:.04,guardF:.05}};
+function stanceModeOf(seed){return (seed&&seed.stanceAuto)||(seed&&seed.stanceMode)||'neutral';}
 function stancePose(st,seed,t,moving){
+ const sm=STANCE_MODES[stanceModeOf(seed)]||STANCE_MODES.neutral;
+ st=Object.assign({},st,{guardH:st.guardH+sm.guardH,hipH:st.hipH+sm.hipH,
+  bounceAmp:st.bounceAmp*sm.bounce,lean:st.lean+sm.lean,blade:st.blade+sm.blade,guardF:st.guardF+sm.guardF});
  const b=Math.sin(t*st.bounceRate)*st.bounceAmp*(moving?.5:1);
  const hipH=st.hipH*seed.hipMul+b, W=st.stanceW*seed.widthMul, L=st.stanceL;
  const P={pelvis:[0,hipH,0],spineLow:[0,hipH+.14,st.lean*.3],spineMid:[0,hipH+.30,st.lean*.6],
@@ -915,7 +936,7 @@ function gainFlow(f,kind,amt){
   banner('⚡ FLOW STATE — '+f.st.name+': '+fs.perk,2200);toast('Signature unlocked: '+SIGNATURES[fs.sig]);}
  refreshHUD();}
 function legSlow(f){return clamp(1-Math.max(0,f.zones.leg-15)*.009,.52,1);} // leg damage slows movement
-function moveSpeedOf(f){return f.st.moveSpeed*DEFENSES[f.defense].mobility*legSlow(f);}
+function moveSpeedOf(f){return f.st.moveSpeed*DEFENSES[f.defense].mobility*legSlow(f)*(f.branch?f.branch.speedMul:1);}
 function faceToward(f,target){f.face=Math.atan2(target.root.position.x-f.root.position.x,target.root.position.z-f.root.position.z);}
 function dist(a,b){return a.root.position.distanceTo(b.root.position);}
 function angleTo(f,target){const want=Math.atan2(target.root.position.x-f.root.position.x,target.root.position.z-f.root.position.z);
@@ -925,17 +946,30 @@ const ACTIONS={
  hook:{clip:'hook',dur:.55,contact:.57,dmg:10,range:1,zone:'head'},
  uppercut:{clip:'uppercut',dur:.65,contact:.60,dmg:13,range:.95,zone:'head',launch:4.6},
  heelkick:{clip:'heelkick',dur:.8,contact:.45,dmg:14,range:1.18,zone:'body',launch:3.2},
- tieup:{clip:'tieup',dur:.8,contact:.5,dmg:6,range:.9,zone:'body',grapple:true},
- spear:{clip:'spear',dur:.95,contact:.30,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8},
- stunner:{clip:'stunner',dur:1.15,contact:.55,dmg:18,range:.95,zone:'head',grapple:true},
- suplex:{clip:'suplex',dur:2.0,contact:.85,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv'},
- german:{clip:'german',dur:2.7,contact:.75,dmg:23,range:.9,zone:'body',grapple:true,recv:'germanRecv'},
+ tieup:{clip:'tieup',dur:.8,contact:.5,dmg:6,range:.9,zone:'body',grapple:true,grabRange:1.4},
+ spear:{clip:'spear',dur:.95,contact:.30,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8,grabRange:2.0},
+ stunner:{clip:'stunner',dur:1.15,contact:.55,dmg:18,range:.95,zone:'head',grapple:true,grabRange:1.35},
+ suplex:{clip:'suplex',dur:2.0,contact:.85,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv',grabRange:1.35},
+ german:{clip:'german',dur:2.7,contact:.75,dmg:23,range:.9,zone:'body',grapple:true,recv:'germanRecv',grabRange:1.35},
  weapon:{clip:'hook',dur:.55,contact:.55,dmg:19,range:1.3,zone:'head'},
  sigWrestler:{clip:'german',dur:2.7,contact:.75,dmg:26,range:.95,zone:'body',grapple:true,recv:'germanRecv',signature:true},
  sigStriker:{clip:'hook',dur:.38,contact:.5,dmg:22,range:1.15,zone:'head',launch:5.2,signature:true},
  sigMMA:{clip:'uppercut',dur:.55,contact:.55,dmg:20,range:1.1,zone:'head',signature:true,takedownAfter:true},
  sigKarate:{clip:'heelkick',dur:.58,contact:.55,dmg:23,range:1.35,zone:'head',launch:3.6,signature:true},
  sigBrawler:{clip:'hook',dur:.6,contact:.55,dmg:25,range:1.35,zone:'head',launch:4.2,signature:true,weaponVisual:true},
+ // created/procedural attacks (no fetched AnimIT payload — labeled substitute in MOVESET)
+ elbow:{clip:'hook',dur:.32,contact:.5,dmg:9,range:.82,zone:'head',created:true},
+ knee:{clip:'uppercut',dur:.5,contact:.52,dmg:13,range:.9,zone:'body',created:true},
+ legkick:{clip:'heelkick',dur:.55,contact:.5,dmg:10,range:1.15,zone:'leg',created:true},
+ bodyhook:{clip:'hook',dur:.45,contact:.55,dmg:11,range:.92,zone:'body',created:true},
+ chop:{clip:'hook',dur:.4,contact:.5,dmg:8,range:.95,zone:'body',created:true},
+ headbutt:{clip:'uppercut',dur:.48,contact:.55,dmg:12,range:.8,zone:'head',created:true},
+ forearm:{clip:'hook',dur:.38,contact:.5,dmg:9,range:.9,zone:'head',created:true},
+ superkick:{clip:'heelkick',dur:.62,contact:.58,dmg:16,range:1.2,zone:'head',launch:3.6,created:true},
+ enzuigiri:{clip:'heelkick',dur:.7,contact:.6,dmg:15,range:1.1,zone:'head',launch:3.2,created:true},
+ dropkick:{clip:'spear',dur:.75,contact:.45,dmg:15,range:1.35,zone:'body',launch:4.0,created:true},
+ clothesline:{clip:'hook',dur:.58,contact:.5,dmg:14,range:1.15,zone:'head',launch:3.4,created:true},
+ spinningbackfist:{clip:'hook',dur:.52,contact:.62,dmg:15,range:1.05,zone:'head',created:true},
 };
 // ---------- EXPANSION ARSENAL: 5 signatures/finishers x 16 styles = 80 ----------
 // Each: distinct name + clip + timing/damage/range/zone/launch/state parameters.
@@ -990,43 +1024,179 @@ function pickSignature(f){
   return st==='stand'&&f.posState==='stand'||st===f.posState;});
  const pool=ids.length?ids:arsenalFor(f);
  f.sigStep=(f.sigStep||0)+1;return pool[(f.sigStep-1)%pool.length];}
+
+// ---------- MOVESET DEPTH: 31 moves/style, one core across UFC 6 / 2K26 / Empire ----------
+// Names mined from boss material: animit-move-map.json (8,321 named 2K26 moves,
+// mhvnsnt/Bannon) + MDickie moves.json/ground_moves.json/buckle_moves.json (75/15/14).
+// real=true ONLY where the playing clip is the fetched AnimIT payload for that move.
+// Catalog names without fetched payload play procedural variants = SUBSTITUTE, and
+// their payload hashes are in FETCH_LIST for parent browser fetch from Bannon.
+const MOVE_CATALOG=[
+ // [name, cat, clip, motion_id, payload_hash]  (hash = Bannon clips-animit file, not yet fetched)
+ ['Fury Punch','strike_stand','hook',50530,'3CFC77A1EB2105ED'],['Gut Punch 2','strike_stand','jab',50686,'36A7F80DB3AF0E69'],
+ ['Heart Punch','strike_stand','hook',50040,'4CA8944EEC277640'],['Last Shot 1','strike_stand','uppercut',33001,'1AE2C16D2F27D984'],
+ ['W.M.D','strike_stand','hook',50379,'F166E304A3D8F908'],['Slapjack','strike_stand','jab',50788,'DBAB25B0200E34C4'],
+ ['1916','grapple_front','suplex',50749,'A2CB6B7EE3A1BDBF'],['F-5 1','grapple_front','suplex',50794,'277F8C2B64728629'],
+ ['KO 1','grapple_front','stunner',50601,'5DEA08B7CF01BB07'],['KTFO','grapple_front','stunner',50983,'97408759413911FF'],
+ ['401k','grapple_front','german',50525,'6F7CE1500FFF862F'],['ATL','grapple_front','tieup',50193,'3E8261E91B030D96'],
+ ['Prawn Hold','ground','tieup',50801,'163DB61FE0D29DE0'],['Rolling Pin','ground','tieup',50522,'97D8E0AB263F271E'],
+ ['Steam Roller','ground','spear',18165,'A9A7C40D26CEACD2'],['619','corner','heelkick',33044,'6E521C9D35E1A773'],
+ ['Snap DDT','corner','suplex',50169,'C6D001E7E029723B'],['Book End','corner','suplex',50354,'6A6B30C10837C212'],
+ ['Repeating Low Kick','rope','heelkick',50449,'9BAA413880789C42'],['Pop-Up Penalty Kick','rope','heelkick',50090,'8AD5050C4CEFB223'],
+ ['Spanish Fly','dive','spear',50346,'0AC9361785DC3F32'],['Corkscrew Enzuigiri','dive','heelkick',42684,'1145EF05ED012022'],
+ ['2K26 Spear 11','strike_run','spear',42552,'6C5DB425E1B121D4'],['Brogue Kick 2','strike_run','heelkick',42616,'1B787CCD8031015F'],
+ ['Clothesline 14','strike_run','hook',42556,'1A77237F614677D2'],['Calf Kick 2','strike_run','heelkick',42626,'43ABB52B13C17E78'],
+ ['2K26 Suplex 9','carry','suplex',15421,'25CF23FE3C614786'],['Roode Bomb','carry','suplex',50952,'31BD33A3474F2B92'],
+ ['Fighting Spirit Comeback','taunt','idle',42560,'5FCFE5708653EE4B'],['Never Wake Up','taunt','idle',50185,'571FC8F5C8880446']];
+const MDICKIE_NAMES=['Collar-and-Elbow','Irish Whip','Body Toll','Sleeper Hold','Dragon Sleeper','Crossface Clutch',
+ 'Arm Bar','The Boston Crab','Turnbuckle Verdict','Mudhole Reckoning','Tree Of Woe Stomp','Corner Cable Choke'];
+const REAL_CLIP_MOVES={jab:'Gut Punch 2 (jab equivalent)',hook:'Fury Punch',uppercut:'European Uppercut 3',
+ heelkick:'Roundhouse Kick 1',tieup:'Tie-Up (role-map 102)',suplex:'Exploder Suplex 3',german:'German Suplex 7',
+ spear:'Spear 4',stunner:'Stone Cold Stunner 1',getupBack:'Get-Up (role-map 177)',getupFront:'Get-Up (role-map 81)'};
+const FETCH_LIST=MOVE_CATALOG.filter(m=>!Object.values(REAL_CLIP_MOVES).some(n=>m[0].startsWith(n.split(' (')[0])))
+ .map(m=>({name:m[0],cat:m[1],motion_id:m[3],
+  path:'mhvnsnt/Bannon assets/moves/2k26/clips-animit/'+m[4]+'.json'}));
+const BRANCH_NAMES={wrestler:['POWERHOUSE','TECHNICAL','LUCHA'],striker:['COUNTER','PRESSURE','KICKER'],
+ mma:['WRESTLER-HEAVY','STRIKER-HEAVY','BJJ-HEAVY'],karate:['POINT','FULL-CONTACT','KYOKUSHIN'],
+ brawler:['STREET','WEAPON','HARDCORE'],boxing:['OUT-BOXER','SLUGGER','SWARMER'],
+ muaythai:['MUAY MAT','MUAY KHAO','MUAY TAE'],bjj:['GUARD','TOP PRESSURE','LEG LOCKER'],
+ judo:['THROWER','GRIP FIGHTER','GROUND'],taekwondo:['OLYMPIC','SPINNING','COUNTER'],
+ kickboxing:['DUTCH','THAI-STYLE','POINT'],sambo:['SPORT','COMBAT','LEG HUNTER'],
+ capoeira:['GINGA','ACROBATIC','SWEEPER'],lucha:['HIGH-FLYER','TECHNICO','RUDO'],
+ strongstyle:['STRIKER','SUPLEX','SPIRIT'],shoot:['CATCH','LEG RIDE','STRIKE-GRAPPLE']};
+const BRANCHES={};
+for(const k in STYLES){BRANCHES[k]=BRANCH_NAMES[k].map((nm,i)=>({name:nm,
+ dmgMul:[1.15,.95,1.02][i],speedMul:[.92,1.05,1.12][i],grappleMul:[1.18,1.05,.9][i],
+ strikeMul:[1.12,.98,1.08][i],aiBias:['power','technical','speed'][i]}));}
+let selBranchP=0,selBranchE=1;
+const MOVESET={};
+for(const styleKey in STYLES){
+ const st=STYLES[styleKey],off=styleKey.length*3,cat=(c,i)=>MOVE_CATALOG.filter(m=>m[1]===c)[i%Math.max(1,MOVE_CATALOG.filter(m=>m[1]===c).length)];
+ const M=[];
+ const add=(name,kind,state,clip,real,action)=>M.push({name,kind,state,clip,real:!!real,action:action||clip});
+ add(REAL_CLIP_MOVES.jab,'strike-far','stand','jab',1,'jab');
+ add(cat('strike_stand',off)[0],'strike-mid','stand','hook',0,'hook');
+ add(REAL_CLIP_MOVES.hook,'strike-pocket','stand','hook',1,'hook');
+ add(REAL_CLIP_MOVES.uppercut,'strike-heavy','stand','uppercut',1,'uppercut');
+ add(REAL_CLIP_MOVES.heelkick,'kick','stand','heelkick',1,'heelkick');
+ add(cat('strike_run',off)[0],'strike-running','stand','spear',0,'spear');
+ add(REAL_CLIP_MOVES.tieup,'grapple-front','stand','tieup',1,'tieup');
+ add(cat('grapple_front',off)[0],'grapple-front','stand','suplex',0,'suplex');
+ add(REAL_CLIP_MOVES.suplex,'grapple-front','stand','suplex',1,'suplex');
+ add(REAL_CLIP_MOVES.german,'grapple-back','stand','german',1,'german');
+ add(cat('corner',off)[0],'grapple-corner/buckle','clinch','suplex',0,'suplex');
+ add(cat('rope',off)[0],'grapple-ropes/cage','clinch','heelkick',0,'heelkick');
+ add(MDICKIE_NAMES[off%MDICKIE_NAMES.length]+' (Empire)','clinch','clinch','tieup',0,'clinch');
+ add('Clinch Knee / Plum Knee','clinch-strike','clinch','heelkick',0,'clinchKnee');
+ add('Double-Leg Takedown','takedown','stand','spear',0,'takedown');
+ add('Ground & Pound','ground-strike','groundTop','hook',0,'groundStrike');
+ add('Advance Position','ground-advance','groundTop','tieup',0,'advance');
+ for(const sub of ['armbar','triangle','rnc','heelhook','guillotine'])
+  add('Submission: '+sub.toUpperCase(),'submission','groundTop','tieup',0,'submission:'+sub);
+ for(const id of ARSENAL[styleKey])add(ACTIONS[id].arsenalName,'signature/finisher',ACTIONS[id].state,ACTIONS[id].clip,
+   ['suplex','german','stunner','spear'].includes(ACTIONS[id].clip)&&ACTIONS[id].arsenalName.includes('SUPLEX'),id);
+ add('Reversal (timed Y)','reversal','stand','hook',0,'reversal');
+ add('Counter Strike','counter','stand','uppercut',0,'uppercut');
+ add(cat('taunt',off)[0],'taunt','stand','idle',0,'taunt');
+ add(REAL_CLIP_MOVES.getupBack,'getup','down','getupBack',1,'getup');
+ const CREATED=['elbow','knee','legkick','bodyhook','chop','headbutt','forearm','superkick','enzuigiri','dropkick','clothesline','spinningbackfist'];
+ for(let i=0;i<6;i++){const c=CREATED[(off+i*2)%CREATED.length];
+  add(c.toUpperCase()+' (created)','strike-created','stand',ACTIONS[c].clip,0,c);}
+ MOVESET[styleKey]=M;
+}
+function movesetStats(){let real=0,sub=0;for(const k in MOVESET)for(const m of MOVESET[k])(m.real?real++:sub++);
+ return {styles:Object.keys(MOVESET).length,perStyle:MOVESET[Object.keys(MOVESET)[0]].length,
+  total:real+sub,real,substitute:sub,fetchList:FETCH_LIST.length};}
+const exercisedStates=new Set();
+function markState(s){exercisedStates.add(s);}
 const STATE_GRAPH=['far','mid','pocket','clinch:collar','clinch:plum','clinch:overunder','clinch:cagepin',
  'clinch:ropes','tieup','waistlock','facelock','buckle','apron','takedown-entry','sprawl',
  'ground:guard','ground:half','ground:side','ground:mount','ground:back','ground:turtle',
- 'ground:northsouth','ground:legent','knockdown','getup','rocked','flow','ko','submission'];
+ 'ground:northsouth','ground:legent','knockdown','getup','rocked','flow','ko','submission',
+ 'grapple-attempt','grapple-whiff','grab-connect','strike-whiff','strike-blocked','counter-window','stance:pressure','stance:counter','stance:tired','stance:rocked','stance:flow','taunt'];
 function rangeState(f,opp){const d=dist(f,opp);return d>3?'far':d>1.8?'mid':'pocket';}
 function logMove(f,name){if(!f||!name)return;if(!f.moveLog)f.moveLog=new Set();if(!f.moveCounts)f.moveCounts={};
  f.moveLog.add(name);f.moveCounts[name]=(f.moveCounts[name]||0)+1;f.lastMove=name;}
-function startAction(f,opp,name){
- const def=ACTIONS[name];if(!def||f.action||f.state==='down'||f.state==='ko')return false;
- const cost=def.signature?(f.flowActive>0?8:20):def.grapple?16:9;
- if(f.stam<cost){toast('Not enough stamina');return false;}f.stam-=cost;
- if(def.signature&&f.flowActive>0){f.flow=Math.max(0,f.flow-55);toast('⚡ '+SIGNATURES[name]);}
- // SOFT LOCK-ON (2K/Tekken standard): face nearest opponent, step into range
- if(opp&&opp.state!=='ko'){faceToward(f,opp);
-  const range=def.range*f.st.strikeRange, d=dist(f,opp);
-  if(d>range*.82&&d<range+1.6){const step=Math.min(d-range*.78,1.1);
-   f.root.position.x+=Math.sin(f.face)*step;f.root.position.z+=Math.cos(f.face)*step;}}
- logMove(f,def.arsenalName||name);if(def.signature)f.lastSigAt=f.t;
+function grabRangeOf(f,def){return (def.grabRange||1.35)+(f.st.grappleRange-2)*.2;}
+function grabCheck(f,opp,def){
+ if(!opp||opp.state==='ko'||opp.state==='down'||opp.posState!=='stand')return 'no-target';
+ if(dist(f,opp)>grabRangeOf(f,def))return 'out-of-range';
+ if(angleTo(f,opp)>1.0)return 'bad-angle';
+ return 'ok';}
+function startAttempt(f,opp,name,def,why){
+ // CONTACT TRUTH: attempt animation ONLY. No receiver clip, no damage, no dock.
+ f.action={name:name+'Attempt',def:Object.assign({},def,{clip:'tieup',dmg:0,contact:9,grapple:false}),
+  t:0,dur:.52,hitDone:true,opp,attempt:true,attemptFor:name};
+ f.state='grapple';markState('grapple-attempt');
+ toast(f.st.name+' reaches for '+name+' — '+(why==='out-of-range'?'too far, grab whiffs':'no grab'));
+ logMove(f,name+' (attempt whiff)');refreshHUD();return true;}
+function startPair(f,opp,name,def){
  const pairClip=PAIR_RECV[def.clip]&&CLIPS[def.clip]&&CLIPS[PAIR_RECV[def.clip]];
  const actDur=pairClip?CLIPS[def.clip].dur*.94:def.dur/(f.st.strikeSpeed*f.seed.speedMul);
- f.action={name,def,t:0,dur:actDur,hitDone:false,opp};
- f.state=def.grapple?'grapple':'strike';
+ f.action={name,def,t:0,dur:actDur,hitDone:false,opp,grabbed:true};
+ f.state=def.grapple?'grapple':'strike';markState('grab-connect');
  if(def.weaponVisual&&f.chair)f.chair.visible=true;
- if(pairClip&&opp&&opp.state!=='ko'&&dist(f,opp)<2.6){
-  // SHARED FRAME: receiver root = attacker anchor, same facing; receiver pose
-  // coordinates already carry the dock offset + root travel from the pair data.
+ if(pairClip){
   const anchor=f.root.position.clone();anchor.y=RING_Y;
   f.action.pair={opp,anchor,face:f.face,recvClip:PAIR_RECV[def.clip]};
   opp.action={name:name+'Recv',def:{clip:PAIR_RECV[def.clip],dur:actDur,contact:9,dmg:0},t:0,dur:actDur,hitDone:true,opp:f,recv:true,pairRecv:true};
   opp.state='grapple';opp.root.position.copy(anchor);opp.face=f.face;opp.vel.set(0,0,0);opp.vy=0;}
  return true;}
+function startAction(f,opp,name){
+ const def=ACTIONS[name];if(!def||f.action||f.state==='down'||f.state==='ko')return false;
+ const cost=def.signature?(f.flowActive>0?8:20):def.grapple?16:9;
+ if(f.stam<cost){toast('Not enough stamina');return false;}f.stam-=cost;
+ if(def.signature&&f.flowActive>0){f.flow=Math.max(0,f.flow-55);toast('⚡ '+SIGNATURES[name]);}
+ if(opp&&opp.state!=='ko')faceToward(f,opp); // facing assist only — NO teleport step-in
+ logMove(f,def.arsenalName||name);if(def.signature)f.lastSigAt=f.t;
+ // AI reversal window by move class + style (player sets own window with Y)
+ const oppAI=opp&&(mode==='aivai'||opp===enemy);
+ if(oppAI&&opp.posState==='stand'&&opp.state!=='down'&&opp.state!=='ko'){
+  const base=def.signature?.10:def.grapple?.20:.16;
+  const rate=base*(0.6+opp.st.ai.block+opp.st.ai.grapple*.6);
+  if(Math.random()<rate)opp.reversalWindow=def.grapple?.9:.55;}
+ if(def.grapple){
+  // Paired/grapple animation plays ONLY after a successful grab connect.
+  const chk=grabCheck(f,opp,def);
+  if(chk!=='ok'){markState('grapple-whiff');return startAttempt(f,opp,name,def,chk);}
+  // reach phase: hands go out first; grab resolves at reach end in updateFighter
+  f.action={name:name+'Reach',def:Object.assign({},def,{clip:'tieup',dmg:0,contact:9}),
+   t:0,dur:.30,hitDone:true,opp,reachFor:name,reachDef:def};
+  f.state='grapple';markState('grapple-attempt');return true;}
+ // strikes: small step only when already near contact (no closing 1.6m for free)
+ if(opp&&opp.state!=='ko'){const range=def.range*f.st.strikeRange,d=dist(f,opp);
+  if(d>range*.82&&d<range+.55){const step=Math.min(d-range*.82,.32);
+   f.root.position.x+=Math.sin(f.face)*step;f.root.position.z+=Math.cos(f.face)*step;}}
+ const actDur=def.dur/(f.st.strikeSpeed*f.seed.speedMul);
+ f.action={name,def,t:0,dur:actDur,hitDone:false,opp};
+ f.state='strike';
+ if(def.weaponVisual&&f.chair)f.chair.visible=true;
+ return true;}
+function resolveReach(f){
+ const a=f.action,opp=a.opp,def=a.reachDef,name=a.reachFor;
+ const chk=grabCheck(f,opp,def);
+ f.action=null;
+ if(chk!=='ok'){markState('grapple-whiff');
+  f.action={name:name+'Whiff',def:{clip:'tieup',dur:.4,contact:9,dmg:0},t:0,dur:.4,hitDone:true,opp,attempt:true};
+  f.state='grapple';f.stam=clamp(f.stam-5,0,100);
+  toast('Grab whiffs — he was not there');logMove(f,name+' (grab whiff)');refreshHUD();return;}
+ if(opp.reversalWindow>0){opp.reversalWindow=0;markState('counter-window');
+  gainFlow(opp,'counter',16);banner('GRAB REVERSAL!',1000);
+  f.state='hit';f.hitT=.45;f.hitZone='body';opp.revChain=(opp.revChain||0)+1;opp.counterWindow=1.4;
+  opp.action={name:'reversal',def:{clip:'tieup',dur:.5,contact:9,dmg:0},t:0,dur:.5,hitDone:true,opp:f,attempt:true};opp.state='grapple';
+  toast(opp.st.name+' stuffs the grab — reversal chain x'+opp.revChain);refreshHUD();return;}
+ if(opp.blocking){markState('strike-blocked');
+  f.action={name:name+'Broken',def:{clip:'tieup',dur:.45,contact:9,dmg:0},t:0,dur:.45,hitDone:true,opp,attempt:true};
+  f.state='grapple';toast(opp.st.name+' breaks the grab — guard up');refreshHUD();return;}
+ toast('GRAB CONNECTS — '+name.toUpperCase());
+ if(name==='tieup'){setWrestlingState(f,opp,'collar');return;}
+ startPair(f,opp,name,def);}
 function resolveHit(f){
  const _opp=f===player?enemy:player;if(_opp)strikeContact(f,_opp);
  const a=f.action,opp=a.opp;if(!opp||opp.state==='ko')return;
  const range=a.def.range*(a.def.grapple?f.st.grappleRange:f.st.strikeRange);
  let d=dist(f,opp),ang=angleTo(f,opp);
- if(a.pair){d=0;ang=0;} // docked in shared frame: contact is by construction
+ if(a.pair&&a.grabbed){d=0;ang=0;} // docked ONLY after grab connect
  else if(ang<1.25)faceToward(f,opp); // strike tracking, fighting-game standard
  if(!a.pair)ang=angleTo(f,opp);
  if(d<=range+0.35&&ang<1.05){ // generous fighting-game arc ~120deg total
@@ -1034,7 +1204,10 @@ function resolveHit(f){
   // REVERSAL (2K): defender timed Y in the contact window
   if(opp.reversalWindow>0&&Math.random()<.78){
    opp.reversalWindow=0;gainFlow(opp,'counter',16);f.flow=clamp(f.flow-10,0,100);
-   banner('REVERSAL!',1000);toast(opp.st.name+' reverses '+a.name);
+   opp.revChain=(opp.revChain||0)+1;opp.counterWindow=1.4;markState('counter-window');
+   opp.action={name:'reversal',def:{clip:a.def.grapple?'tieup':'hook',dur:.5,contact:9,dmg:0},t:0,dur:.5,hitDone:true,opp:f,attempt:true};
+   opp.state='strike';
+   banner('REVERSAL MOMENT!',1100);toast(opp.st.name+' reverses '+a.name+' (chain x'+opp.revChain+') — counter open');
    const rd=7*DEFENSES[opp.defense].counter;f.hp-=rd;f.zones.head+=rd;
    dmgNum(f.root.position,'-'+Math.round(rd),'#9fd8ff');f.state='hit';f.hitT=.4;f.hitZone='head';
    checkKO(f,opp);refreshHUD();return;}
@@ -1043,10 +1216,10 @@ function resolveHit(f){
    opp.counterWindow=1.2;gainFlow(opp,'counter',10);
    toast(opp.st.name+' slips it — counter window');dmgNum(opp.root.position,'SLIP','#9fd8ff');
    f.stam=clamp(f.stam-5,0,100);refreshHUD();return;}
-  let dmg=a.def.dmg*(a.def.grapple?f.st.grappleDmg:f.st.strikeDmg)*f.seed.powerMul*(f.aiDriven?.6:1);
+  let dmg=a.def.dmg*(a.def.grapple?f.st.grappleDmg:f.st.strikeDmg)*f.seed.powerMul*(f.aiDriven?.6:1)*(f.branch?(a.def.grapple?f.branch.grappleMul:f.branch.strikeMul)*f.branch.dmgMul:1);
   if(f.counterWindow>0){dmg*=DEFENSES[f.defense].counter;f.counterWindow=0;}
   if(f.flowActive>0)dmg*=1.22; // Flow perk: finishing power
-  if(opp.blocking)dmg*=defS.blockFactor;
+  if(opp.blocking){dmg*=defS.blockFactor;markState('strike-blocked');toast(opp.st.name+' blocks it');}
   opp.zones[a.def.zone]=(opp.zones[a.def.zone]||0)+dmg;
   if(a.def.zone==='body')opp.stam=clamp(opp.stam-dmg*.7,0,100); // body work drains stamina
   if(a.def.zone==='head'&&opp.zones.head>55&&opp.state!=='ko'){opp.rocked=2.2;toast(opp.st.name+' is ROCKED');}
@@ -1068,16 +1241,19 @@ function resolveHit(f){
   else{opp.state='hit';opp.hitT=.34;}}
   toast(f.st.name+' '+a.name.toUpperCase()+' connects');refreshHUD();
   if(a.def.takedownAfter&&opp.state!=='ko')setTimeout(()=>{if(opp.hp>0)tryTakedown(f,opp,true);},260);
- } else {f.stam=clamp(f.stam-6,0,100);f.flow=clamp(f.flow-4,0,100); // whiffs cost stamina + Flow
+ } else {markState('strike-whiff');f.stam=clamp(f.stam-6,0,100);f.flow=clamp(f.flow-4,0,100); // whiffs cost stamina + Flow
   toast(a.name+' whiffs ('+d.toFixed(1)+'m)');refreshHUD();}}
 function playerStrike(){if(!playing||!player)return;player.aiDriven=false;
- const seq=player.st.combo;const name=seq[player.comboStep%seq.length];player.comboStep++;
+ const seq=[...player.st.combo,'elbow','legkick','bodyhook','knee'];
+ const name=seq[player.comboStep%seq.length];player.comboStep++;
  startAction(player,enemy,name);}
 function playerHeavy(){if(!playing||!player)return;player.aiDriven=false;startAction(player,enemy,player.weapon?'weapon':player.st.heavy);}
 function playerGrapple(){if(!playing||!player)return;player.aiDriven=false;
- startAction(player,enemy,player.styleKey==='wrestler'?(player.comboStep%3===2?'german':player.comboStep%3===1?'suplex':'tieup'):'tieup');player.comboStep++;}
+ const pool=MOVESET[player.styleKey].filter(m=>m.kind.startsWith('grapple')).map(m=>m.action);
+ const name=pool[player.comboStep%pool.length];player.comboStep++;
+ startAction(player,enemy,name);}
 // ---------- UFC 6 MMA grappling: clinch / takedown / ground / submission ----------
-function setPair(a,b,state,pos){a.posState=state;b.posState=state;a.partner=b;b.partner=a;
+function setPair(a,b,state,pos){markState(state==='clinch'?'clinch:collar':'ground:'+(pos||'guard'));a.posState=state;b.posState=state;a.partner=b;b.partner=a;
  a.groundPos=pos||null;b.groundPos=pos||null;a.action=null;b.action=null;a.vel.set(0,0,0);b.vel.set(0,0,0);}
 function clearPair(a){const b=a.partner;for(const f of [a,b])if(f){f.posState='stand';f.groundPos=null;f.partner=null;
  f.subProg=0;f.subEscape=0;if(f.state!=='ko')f.state='idle';}}
@@ -1105,7 +1281,7 @@ function lockPairPositions(dt){
  for(const f of [player,enemy])if(f)f._locked=false;}
 function tryClinch(f,opp){
  if(!opp||f.action||f.posState!=='stand'||opp.posState!=='stand')return false;
- if(dist(f,opp)>2.3){toast('Too far to clinch');return false;}
+ if(dist(f,opp)>1.55||angleTo(f,opp)>1.0){markState('grapple-whiff');return startAttempt(f,opp,'clinch',ACTIONS.tieup,'out-of-range');}
  faceToward(f,opp);setPair(f,opp,'clinch');f.clinchT=0;opp.clinchT=0;
  const rr=Math.hypot(f.root.position.x,f.root.position.z);
  f.clinchType=mode==='octagon'&&rr>OCT_R-.8?'cagepin':
@@ -1126,7 +1302,7 @@ function breakClinch(f,opp){if(f.posState!=='clinch')return false;
 function tryTakedown(f,opp,force){
  if(!opp||f.posState!=='stand'&&f.posState!=='clinch')return false;
  if(opp.posState==='groundTop'||opp.posState==='groundBottom')return false;
- if(dist(f,opp)>3.0&&!force){toast('Too far for the shot');return false;}
+ if(dist(f,opp)>2.2&&!force){markState('grapple-whiff');return startAttempt(f,opp,'takedown',ACTIONS.spear,'out-of-range');}
  faceToward(f,opp);f.stam=clamp(f.stam-18,0,100);
  f.action={name:'takedown',def:{clip:'spear',dur:.7,contact:9,dmg:0},t:0,dur:.7,hitDone:true,opp};f.state='grapple';
  // sprawl defense: defense style + stamina + grappling style decide
@@ -1224,17 +1400,17 @@ function sigOptions(f,opp,state,wMul){
   .map(id=>[ACTIONS[id].arsenalName,wMul,()=>startAction(f,opp,id)]);}
 function aiStandPick(f,opp,oct){
  const ai=f.st.ai,opts=[];
- const strikes=[...new Set([...f.st.combo,'jab','hook','uppercut','heelkick'])];
+ const strikes=[...new Set([...f.st.combo,'jab','hook','uppercut','heelkick','elbow','knee','legkick','bodyhook','superkick','clothesline'])];
  for(const m of strikes)opts.push([m,ai.strike*(f.st.combo.includes(m)?1.6:.8),()=>startAction(f,opp,m)]);
  opts.push([f.st.heavy,ai.heavy*1.7,()=>startAction(f,opp,f.weapon?'weapon':f.st.heavy)]);
- const grapW=ai.grapple;
+ const grapW=dist(f,opp)<1.45?ai.grapple:0; // AI obeys contact truth: no far grapples
  opts.push(['tieup',grapW*.9,()=>startAction(f,opp,'tieup')]);
  opts.push(['suplex',grapW*(['wrestler','judo','strongstyle','sambo'].includes(f.styleKey)?1.1:.45),()=>startAction(f,opp,'suplex')]);
  opts.push(['spear',grapW*(['mma','bjj','sambo','lucha','shoot'].includes(f.styleKey)?1.0:.35),()=>startAction(f,opp,'spear')]);
  opts.push(['stunner',grapW*.4,()=>startAction(f,opp,'stunner')]);
  if(oct){
-  opts.push(['clinch',grapW*1.25,()=>tryClinch(f,opp)]);
-  opts.push(['double-leg takedown',grapW*1.15,()=>tryTakedown(f,opp)]);
+  if(dist(f,opp)<1.55)opts.push(['clinch',grapW*1.25,()=>tryClinch(f,opp)]);
+  if(dist(f,opp)<2.2)opts.push(['double-leg takedown',ai.grapple*1.15,()=>tryTakedown(f,opp)]);
  }
  const sigW=.22+(f.flow/100)*.40+(f.flowActive>0?.35:0); // Flow builds toward signatures, not a hard gate
  opts.push(...sigOptions(f,opp,'stand',sigW));
@@ -1305,7 +1481,9 @@ function aiThink(f,opp,dt){
  if(Math.random()<ai.block*.4){f.blocking=true;f.blockT=.55;return;}
  aiStandPick(f,opp,false);}
 function updateFighter(f,opp,dt){
- f.t+=dt;f.stam=clamp(f.stam+dt*(f.posState==='groundBottom'?7:13),0,100);
+ f.t+=dt;
+ if(f.seed){f.seed.stanceAuto=f.flowActive>0?'flow':f.rocked>0?'rocked':f.hp<32?'tired':null;
+  if(f.seed.stanceAuto)markState('stance:'+f.seed.stanceAuto);}f.stam=clamp(f.stam+dt*(f.posState==='groundBottom'?7:13),0,100);
  if(f.flowActive>0){f.flowActive-=dt;f.flow=clamp(f.flow-dt*7,0,100);
   if(f.flowActive<=0)toast(f.st.name+' Flow State ends');}
  else f.flow=clamp(f.flow-dt*1.6,0,100);
@@ -1367,6 +1545,7 @@ function updateFighter(f,opp,dt){
   if(k>=1){f.getupGround=null;f.state='idle';}}
  else if(f.action){
   const a=f.action;a.t+=dt;const ph=a.t/a.dur;
+  if(a.reachFor&&ph>=1){resolveReach(f);}
   if(!a.hitDone&&ph>=a.def.contact){a.hitDone=true;if(!a.recv)resolveHit(f);}
   const clipT=ph*(CLIPS[a.def.clip]?CLIPS[a.def.clip].dur:1);
   const cp=clipPose(a.def.clip,clipT);
@@ -1376,7 +1555,7 @@ function updateFighter(f,opp,dt){
   }else{
    const env=Math.sin(clamp(ph,0,1)*Math.PI);
    P=cp?blendPose(stancePose(f.st,f.seed,f.t,false),cp,.25+.75*env):stancePose(f.st,f.seed,f.t,false);}
-  if(ph>=1){
+  if(ph>=1&&!a.reachFor){
    if(a.pair){ // relocate roots to clip-final pelvis spots (no snap), receiver down
     const opp=a.pair.opp,face=a.pair.face,anch=a.pair.anchor;
     const fin=c=>CLIPS[c].keys[CLIPS[c].keys.length-1].pose.pelvis;
@@ -1415,7 +1594,8 @@ addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key===' '||e.key.toLowerCase()==='j')playerStrike();
  if(e.key.toLowerCase()==='k'){if(mode==='octagon')playerClinchTakedown();else playerGrapple();}
  if(e.key.toLowerCase()==='l'){if(mode==='octagon'||(player&&player.flowActive>0))playerSignature();else playerHeavy();}
- if(e.key.toLowerCase()==='u'&&player){player.blocking=true;player.blockT=.5;}});
+ if(e.key.toLowerCase()==='u'&&player){player.blocking=true;player.blockT=.5;}
+ if(e.key.toLowerCase()==='t')$('btnStance').click();});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 (function joystick(){const joy=$('joy'),stick=$('stick');let id=null;
  const set=e=>{const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+64),dy=e.clientY-(r.top+64);
@@ -1452,7 +1632,7 @@ function showGameUI(on){for(const id of['hud','joy','btns','topBtns'])$(id).clas
  $('menu').classList.toggle('hidden',on);}
 function resetFighters(){
  player.setStyle(selP);enemy.setStyle(selE);
- player.defense=selDefP;enemy.defense=selDefE;player.setTemplate(selTplP);enemy.setTemplate(selTplE);
+ player.defense=selDefP;enemy.defense=selDefE;player.branch=BRANCHES[selP][selBranchP];enemy.branch=BRANCHES[selE][selBranchE];player.setTemplate(selTplP);enemy.setTemplate(selTplE);
  for(const [f,x,face] of [[player,-1.6,Math.PI/2],[enemy,1.6,-Math.PI/2]]){
   f.hp=100;f.stam=100;f.state='idle';f.action=null;f.vel.set(0,0,0);f.vy=0;f.comboStep=0;
   f.flow=0;f.flowActive=0;f.zones={head:0,body:0,leg:0};f.posState='stand';f.groundPos=null;
@@ -1495,6 +1675,19 @@ $('cardAI').onclick=()=>startMode('aivai');
 $('cardStyles').onclick=()=>startMode('styles');
 $('cardRig').onclick=()=>startMode('rig');
 $('cardOctagon').onclick=()=>startMode('octagon');
+$('cardCity').onclick=()=>{location.href='index.html';};
+function showMoveset(){const k=selP,M=MOVESET[k],st=movesetStats();
+ $('nums').classList.remove('hidden');
+ $('nums').textContent=STYLES[k].name+' MOVESET — '+M.length+' moves ('+st.real+' real-clip / '+st.substitute+' substitute across 16 styles)\n'+
+  M.map(m=>(m.real?'● ':'○ ')+m.name+' ['+m.kind+'/'+m.state+']').join('\n')+
+  '\n● real AnimIT clip · ○ procedural substitute (payload fetch list in FIGHTER_LAB.md)';}
+$('cardMoves').onclick=()=>{showGameUI(true);$('joy').classList.add('hidden');$('btns').classList.add('hidden');showMoveset();banner('MOVESET — '+STYLES[selP].name);};
+$('btnMoves').onclick=()=>{if($('nums').classList.contains('hidden'))showMoveset();else $('nums').classList.add('hidden');};
+const STANCE_CYCLE=['neutral','pressure','counter','tired','flow'];
+$('btnStance').onclick=()=>{if(!player)return;const cur=player.seed.stanceMode||'neutral';
+ const nxt=STANCE_CYCLE[(STANCE_CYCLE.indexOf(cur)+1)%STANCE_CYCLE.length];
+ player.seed.stanceMode=nxt;markState('stance:'+nxt);
+ $('btnStance').textContent='STANCE: '+nxt.toUpperCase();toast('Stance: '+nxt.toUpperCase());};
 $('btnMenu').onclick=()=>{mode='menu';playing=false;octagonGroup.visible=false;roundLive=false;clearLineup();showGameUI(false);$('nums').classList.add('hidden');
  if(player)player.root.visible=true;if(enemy)enemy.root.visible=true;};
 $('btnSkel').onclick=()=>{skelOn=!skelOn;$('btnSkel').textContent='SKELETON: '+(skelOn?'ON':'OFF');
@@ -1505,7 +1698,15 @@ $('btnSeed').onclick=()=>{const n=Math.floor(Math.random()*99999);
 function buildChips(elId,sel,cb){const el=$(elId);el.innerHTML='';
  for(const k in STYLES){const c=document.createElement('div');c.className='chip'+(k===sel?' on':'');
   c.textContent=STYLES[k].name;c.title=STYLES[k].desc;c.onclick=()=>{cb(k);buildChips(elId,k,cb);};el.appendChild(c);}}
-buildChips('styleP',selP,k=>selP=k);buildChips('styleE',selE,k=>selE=k);
+buildChips('styleP',selP,k=>{selP=k;buildBranchChips();});buildChips('styleE',selE,k=>selE=k);
+function buildBranchChips(){const el=$('branchP');el.innerHTML='';
+ BRANCHES[selP].forEach((b,i)=>{const c=document.createElement('div');
+  c.className='chip'+(i===selBranchP?' on':'');c.textContent=b.name;
+  c.title='dmg x'+b.dmgMul+' speed x'+b.speedMul+' grapple x'+b.grappleMul;
+  c.onclick=()=>{selBranchP=i;buildBranchChips();};el.appendChild(c);});}
+buildBranchChips();
+$('cardCreate').onclick=()=>{$('mainCards').classList.add('hidden');$('createScreen').classList.remove('hidden');};
+$('btnCreateBack').onclick=$('btnCreateBackTop').onclick=()=>{$('createScreen').classList.add('hidden');$('mainCards').classList.remove('hidden');};
 function buildDefChips(elId,sel,cb){const el=$(elId);el.innerHTML='';
  for(const k in DEFENSES){const c=document.createElement('div');c.className='chip'+(k===sel?' on':'');
   c.textContent=DEFENSES[k].name;c.title=DEFENSES[k].desc;
@@ -1625,7 +1826,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
   setStyles(p,e){selP=p;selE=e;},
   setDefense(p,e){selDefP=p;selDefE=e;if(player)player.defense=p;if(enemy)enemy.defense=e;},
   setAIBoth(v){window.__aiBoth=!!v;},setTemplates(p,e){selTplP=p;selTplE=e;return Promise.all([player?player.setTemplate(p):0,enemy?enemy.setTemplate(e):0]);},
-  DEFENSES,FLOW_STYLE,SIGNATURES,TEMPLATES,BODY_REGIONS_2K26,ARSENAL,SIG_NAMES,STATE_GRAPH,arsenalFor,pickSignature,rangeState,setWrestlingState,gainFlow,legSlow,moveSpeedOf,
+  DEFENSES,FLOW_STYLE,SIGNATURES,TEMPLATES,BODY_REGIONS_2K26,ARSENAL,SIG_NAMES,STATE_GRAPH,arsenalFor,pickSignature,rangeState,setWrestlingState,gainFlow,legSlow,moveSpeedOf,MOVESET,MOVE_CATALOG,FETCH_LIST,movesetStats,STANCE_MODES,exercisedStates,grabCheck,resolveReach,showMoveset,BRANCHES,BRANCH_NAMES,
   COLL,strikeContact,fighterCollision,transferTo175,ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
    trySubmission,escapeAttempt,standUp,playerSignature,playerClinchTakedown,clearPair,
    get round(){return roundNum},get clock(){return roundClock},

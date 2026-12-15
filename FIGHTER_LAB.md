@@ -404,3 +404,69 @@ down, zero console/page errors. Ground takedown stuffed in final run
 (clinch held; flaky, previously guard reached). Screenshot viewed: straight
 punch extended toward opponent; template hand reads open, fist contact is
 resolveHit-based.
+
+
+## Contact truth + depth expansion (2026-12-14 boss playtest)
+- **Contact truth P0:** grapple/paired animations play ONLY after grab connect
+  (range+facing+state check, reach phase, then pair clip). Far grapple =
+  reach/whiff attempt only, receiver untouched, no damage. Clinch 1.55m,
+  takedown shot 2.2m, same attempt rule. Strike damage/reaction only on
+  contact-range resolve; blocked = block reaction; whiff costs stamina/Flow.
+  No teleport step-in (strike step max 0.32m when already near).
+  Proof: grapple@3m attempt, enemy HP 100/idle; grapple@0.95m grab+pair,
+  HP 100→70.9; strike@3.2m HP 100; strike@1.35m HP→91.9; blocked hook
+  HP→93.7; clinch/takedown far = attempt only; strikes 10/10; zero errors.
+  Proof: proof-contact/proof_contact.json + proof_menu_rev.json.
+- **Menu rebuilt:** main menu = picture cards only (WWE 2K26 RING / CREATE
+  FIGHTER / AI vs AI / STYLES / RIG CHECK / UFC 6 OCTAGON / WRESTLING EMPIRE /
+  MOVESET). Style/branch/template/defense selectors live inside CREATE
+  FIGHTER screen with back buttons. Screenshots menu-1-main/menu-2-create.
+- **Moveset:** 37 moves/style x 16 = 592 entries (128 real-clip entries =
+  8/style on fetched AnimIT clips; 464 substitute/procedural incl. 12 created
+  attacks: elbow/knee/legkick/bodyhook/chop/headbutt/forearm/superkick/
+  enzuigiri/dropkick/clothesline/spinningbackfist, distinct timing/range/dmg/zone).
+  Names mined from animit-move-map.json (8,321 named) + MDickie
+  moves/ground/buckle JSON (75/15/14). MOVESET card + in-fight MOVESET button.
+- **Stances:** 6 modes (neutral/pressure/counter/tired/rocked/flow), manual
+  cycle STANCE button/T key, auto tired/rocked/flow. Geometry/guard/bounce data.
+- **Branches:** 48 (3/style, e.g. Wrestler POWERHOUSE/TECHNICAL/LUCHA,
+  MMA WRESTLER-/STRIKER-/BJJ-HEAVY), selected in CREATE, change dmg/speed/
+  grapple/strike multipliers.
+- **Reversals:** windows per class (strike .16 base, grapple .20, signature
+  .10, scaled by defender style; player Y window), reversal animation +
+  REVERSAL MOMENT banner + chain counter + counter window; takedown sprawl
+  and submission escape are the ground classes. Proof: strike reversal
+  (attacker HP→91.95, chain 1), grapple reversal (no pair, enemy HP 100),
+  sprawl triggered.
+- **States:** graph 41 states; exercised tracking via exercisedStates.
+- **Mod framing:** WWE 2K26 ring / UFC 6 octagon / Wrestling Empire city
+  share one moveset core.
+- **Parent fetch list (28 AnimIT payloads, Bannon clips-animit):**
+  - Heart Punch (motion 50040, strike_stand): mhvnsnt/Bannon assets/moves/2k26/clips-animit/4CA8944EEC277640.json.json
+  - Last Shot 1 (motion 33001, strike_stand): mhvnsnt/Bannon assets/moves/2k26/clips-animit/1AE2C16D2F27D984.json.json
+  - W.M.D (motion 50379, strike_stand): mhvnsnt/Bannon assets/moves/2k26/clips-animit/F166E304A3D8F908.json.json
+  - Slapjack (motion 50788, strike_stand): mhvnsnt/Bannon assets/moves/2k26/clips-animit/DBAB25B0200E34C4.json.json
+  - 1916 (motion 50749, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/A2CB6B7EE3A1BDBF.json.json
+  - F-5 1 (motion 50794, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/277F8C2B64728629.json.json
+  - KO 1 (motion 50601, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/5DEA08B7CF01BB07.json.json
+  - KTFO (motion 50983, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/97408759413911FF.json.json
+  - 401k (motion 50525, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/6F7CE1500FFF862F.json.json
+  - ATL (motion 50193, grapple_front): mhvnsnt/Bannon assets/moves/2k26/clips-animit/3E8261E91B030D96.json.json
+  - Prawn Hold (motion 50801, ground): mhvnsnt/Bannon assets/moves/2k26/clips-animit/163DB61FE0D29DE0.json.json
+  - Rolling Pin (motion 50522, ground): mhvnsnt/Bannon assets/moves/2k26/clips-animit/97D8E0AB263F271E.json.json
+  - Steam Roller (motion 18165, ground): mhvnsnt/Bannon assets/moves/2k26/clips-animit/A9A7C40D26CEACD2.json.json
+  - 619 (motion 33044, corner): mhvnsnt/Bannon assets/moves/2k26/clips-animit/6E521C9D35E1A773.json.json
+  - Snap DDT (motion 50169, corner): mhvnsnt/Bannon assets/moves/2k26/clips-animit/C6D001E7E029723B.json.json
+  - Book End (motion 50354, corner): mhvnsnt/Bannon assets/moves/2k26/clips-animit/6A6B30C10837C212.json.json
+  - Repeating Low Kick (motion 50449, rope): mhvnsnt/Bannon assets/moves/2k26/clips-animit/9BAA413880789C42.json.json
+  - Pop-Up Penalty Kick (motion 50090, rope): mhvnsnt/Bannon assets/moves/2k26/clips-animit/8AD5050C4CEFB223.json.json
+  - Spanish Fly (motion 50346, dive): mhvnsnt/Bannon assets/moves/2k26/clips-animit/0AC9361785DC3F32.json.json
+  - Corkscrew Enzuigiri (motion 42684, dive): mhvnsnt/Bannon assets/moves/2k26/clips-animit/1145EF05ED012022.json.json
+  - 2K26 Spear 11 (motion 42552, strike_run): mhvnsnt/Bannon assets/moves/2k26/clips-animit/6C5DB425E1B121D4.json.json
+  - Brogue Kick 2 (motion 42616, strike_run): mhvnsnt/Bannon assets/moves/2k26/clips-animit/1B787CCD8031015F.json.json
+  - Clothesline 14 (motion 42556, strike_run): mhvnsnt/Bannon assets/moves/2k26/clips-animit/1A77237F614677D2.json.json
+  - Calf Kick 2 (motion 42626, strike_run): mhvnsnt/Bannon assets/moves/2k26/clips-animit/43ABB52B13C17E78.json.json
+  - 2K26 Suplex 9 (motion 15421, carry): mhvnsnt/Bannon assets/moves/2k26/clips-animit/25CF23FE3C614786.json.json
+  - Roode Bomb (motion 50952, carry): mhvnsnt/Bannon assets/moves/2k26/clips-animit/31BD33A3474F2B92.json.json
+  - Fighting Spirit Comeback (motion 42560, taunt): mhvnsnt/Bannon assets/moves/2k26/clips-animit/5FCFE5708653EE4B.json.json
+  - Never Wake Up (motion 50185, taunt): mhvnsnt/Bannon assets/moves/2k26/clips-animit/571FC8F5C8880446.json.json
