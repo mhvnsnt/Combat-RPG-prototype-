@@ -343,3 +343,20 @@ SELF-COLLISION residual reduced: per-template arm carriage (seed.spread from
 bodyDepth) + 3-iteration push-out. Stance penetration after: super-heavyweight
 .074->.017m, powerhouse .032->.004, powerhouse-w .057->.010, technician .005.
 Residual on super-heavyweight = arm resting against torso volume.
+
+## Paired moves shared-frame fix (2026-12-14, boss defect: suplex unreadable)
+Root causes: converter normalized each clip to its OWN pelvis origin + independent
+facing flip (pair alignment destroyed); receiver placed .55m in front same-facing;
+stance-blend polluted paired poses; resolveHit knocked receiver out of the clip at
+contact; fighter collision pushed roots apart mid-grapple; camera too far (8.2m).
+Fix: pairs rebuilt in ONE shared frame (attacker anchor origin, one yaw so attacker
+faces +Z, receiver dock offset solved at lock frame so attacker hands meet grip
+target; dock offsets + provenance in assets/clips.json). Playback: both roots at
+anchor, same face, phases locked, full clip pose, receiver stays in clip until pair
+end, roots relocated to clip-final pelvis spots, grapple camera 4.7m side angle.
+Pairs: Exploder Suplex 3, German Suplex 7 (05F95E44A08C8A1B + 50681A2CD7EAFF28,
+wired as `german`, wrestler grapple + EMPIRE SUPLEX signature), Stunner, Spear,
+Uppercut, Roundhouse receiver reactions. Grip distance at lock: german .104m,
+stunner .127m, spear .238m, suplex .358m. Proof: proof-pairs/ (4 phases suplex +
+german, viewed). Partial: thin rod artifact visible on template bodies (prop/helper
+mesh, pre-existing), receiver pose error up to .196m on strike reactions.
