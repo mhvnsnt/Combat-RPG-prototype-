@@ -200,3 +200,32 @@ screenshot. State-in-code was presented as visual proof. Fixed:
   Paloma Duarte never appears in Combat RPG/Fighter Lab in any form.
   Verified: 0 matches in game4 package. Skip her file in any future hunt.
 - No KayKit. No entrance/crowd/roster decoration until rigs/animations perfect.
+
+### Real template meshes wired (game5, 2026-12-14)
+Boss order: CAW/CAS template bases to start with, not substitute models.
+The 9 western-heart template GLBs were fetched from Bannon
+(assets/creation/western-heart/templates/meshes/) and are now the default
+bodies in the Lab (player technician, enemy powerhouse); the other 7
+lazy-load on selection (~1.5MB each). Menu chips label every template
+honestly: 9 "REAL MESH", 6 caw-templates-2k26 shapes "SUBSTITUTE"
+(parametric on the 175 rig — no mesh exists for those).
+- Mesh inspection (all 9): 1 skin, 71 joints (MB-Lab rig: root/pelvis/
+  spine01-03/neck/head/clavicle/upperarm/lowerarm/hand + fingers,
+  thigh/calf/foot/toes + twists), 10 primitives, 18,681 verts (men) /
+  19,005 (women), 5 images, 10 materials, 168 morph targets at weight 0,
+  KHR_mesh_quantization + EXT_meshopt_compression, gltfpack 0.24.
+  Measured heights: men 1.814-1.833m, women 1.669-1.680m;
+  super-heavyweight deepest/widest torso (0.487m depth), luchador
+  leanest (0.322m) — labels verified against rendered pictures.
+- Bridge: canonical roles in the middle, source bone names kept on each
+  body (BONE_MAPS atlas 175 <-> mblab 71 in lab.html). Pose system,
+  styles, octagon, ground positions, submissions, signatures all run
+  unchanged on either rig. Uniform scale only (proportions untouched).
+- Phone compression: 168 zero-weight morph targets stripped from shipped
+  copies (2.03-2.10MB -> 1.47-1.53MB); geometry/skinning/bones/textures
+  byte-identical decoded data, pose error + bbox measurements identical
+  before/after strip. Originals with all morphs remain in Bannon.
+  Skin material in the bakes carries no base color; Lab applies the
+  template's skin_tone from body-templates.json (lightened for lighting).
+- License: MB-Lab bakes AGPL-3.0 per templates/README.md, recorded in
+  CREDITS.md.
