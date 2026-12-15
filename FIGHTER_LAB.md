@@ -360,3 +360,25 @@ Uppercut, Roundhouse receiver reactions. Grip distance at lock: german .104m,
 stunner .127m, spear .238m, suplex .358m. Proof: proof-pairs/ (4 phases suplex +
 german, viewed). Partial: thin rod artifact visible on template bodies (prop/helper
 mesh, pre-existing), receiver pose error up to .196m on strike reactions.
+
+## Quality lane 2026-12-14 (game9)
+- ROD ARTIFACT FIXED: MB-Lab thumb joints are thumb01..03; transfer map sent
+  thumb03 -> nonexistent J_ThumbF4, fallback J_Hips stretched thumb vertices
+  to hips (thin rod through body). Map corrected thumb01..03 -> J_ThumbF1..F3.
+  Proof viewed: stance/suplex/german/ground, artifact gone.
+- RECEIVER POSE ERROR: root cause pelvis orientation pitch-only/skipped on
+  rig175 + clavicles un-aimed; receiver shoulders/hips .3-.42m off pose
+  targets. Fix: full pelvis basis alignment (right=hipL-hipR, up=chest-pelvis
+  vs bind basis), rotation-limited clavicle aim, ground-reach pelvis clamp.
+  Receiver ePoseErr before->after: suplex apex .115->.019, german landing
+  .130->.083, uppercut .196->.008, spear .186->.084, heelkick .130->.007,
+  stunner .067->.002. Stance poseErr .084-.110 -> .030-.034.
+- CLIPS: getupFront = real AnimIT 140EF02EEB666075 (role-map getup motion 81,
+  prone start verified), tieupRecv = real AnimIT 19A4E0BD7B645EFB (role-map
+  tie_up motion 170). Still AKI/GEN substitute: jab, guard, kipup (no named
+  equivalents in animit-move-map; jab candidates >1MB connector limit:
+  Wind-Up Punch 2B7D03190E3C4899 1,052,946B, Gut Punch 2 36A7F80DB3AF0E69
+  1,161,754B in mhvnsnt/Bannon assets/moves/2k26/clips-animit/ — parent fetch).
+  UFC poses remain procedural substitute.
+- Regression: strikes 10/10, pair 4-phase suplex+german, ground guard reached,
+  zero console/page errors. Proof: proof-quality/.
