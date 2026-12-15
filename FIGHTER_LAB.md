@@ -470,3 +470,29 @@ resolveHit-based.
   - Roode Bomb (motion 50952, carry): mhvnsnt/Bannon assets/moves/2k26/clips-animit/31BD33A3474F2B92.json.json
   - Fighting Spirit Comeback (motion 42560, taunt): mhvnsnt/Bannon assets/moves/2k26/clips-animit/5FCFE5708653EE4B.json.json
   - Never Wake Up (motion 50185, taunt): mhvnsnt/Bannon assets/moves/2k26/clips-animit/571FC8F5C8880446.json.json
+
+## Catalog payloads wired (2026-12-14, game12)
+- All 28 fetched AnimIT payloads converted (animit/build_catalog.py, peak-limb
+  -speed window slicing, provenance per clip in assets/clips.json) and wired
+  as mv_* ACTIONS. Moveset catalog slots (strike-mid, strike-running,
+  grapple-front, corner, rope, taunt, ground-move, grapple-carry, dive) now
+  play the real catalog clip; 3 created-strike slots/style replaced by
+  ground/carry/dive catalog slots (perStyle stays 37).
+- **Counts: 128 real / 464 substitute -> 282 real / 310 substitute of 592**
+  (movesetStats, proof-catalog/proof_catalog.json). Signature overrides:
+  wrestler F-5, lucha 619 + Spanish Fly, strongstyle Brogue Kick, striker
+  W.M.D, brawler KTFO, karate Corkscrew Enzuigiri, mma Spear 11, judo 1916,
+  kickboxing Repeating Low Kick.
+- **PARTIAL, named:** trajectory measurement shows 16 of 28 payloads are
+  RECEIVER tracks (Heart Punch, Last Shot, Slapjack, F-5, KO, 401k, Prawn
+  Hold, Rolling Pin, Snap DDT, Book End, Pop-Up Penalty Kick, Brogue Kick,
+  Clothesline 14, Calf Kick, Suplex 9, Roode Bomb): receiver animation is the real move, attacker side reuses the
+  closest real grapple/strike clip. 12 payloads are attacker tracks and play
+  directly. F-5 fetched segment is the pin/cover phase; main lift segment
+  pair (279A9C2B64896911 + DC5808345762CC42, 488f, ~1.7MB each) exceeds
+  connector display limit — parent browser fetch list for true F-5 pair.
+- Contact truth preserved: catalog grapples are grapple:true (grab connect
+  first, far = reach/whiff only). Proof: F-5/619/Spanish Fly/Brogue connect
+  (enemy HP 100->54.8/76.9/65.7/63.8), grapple whiff@3m attempt only HP 100,
+  suplex connect pair, strike whiff HP 100 / connect HP 89.6, strikes 10/10,
+  zero console/page errors. Screenshots proof-catalog/cat-*.png viewed.
