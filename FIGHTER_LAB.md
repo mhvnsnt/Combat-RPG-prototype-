@@ -229,3 +229,84 @@ honestly: 9 "REAL MESH", 6 caw-templates-2k26 shapes "SUBSTITUTE"
   template's skin_tone from body-templates.json (lightened for lighting).
 - License: MB-Lab bakes AGPL-3.0 per templates/README.md, recorded in
   CREDITS.md.
+
+### Skin / ground camera / AI variety fixes (game6, 2026-12-14)
+- GREY SKIN root cause (evidence): the 9 template GLBs' skin/generic/pupil/iris
+  materials carry NO pbrMetallicRoughness block, so glTF defaults
+  metallicFactor=1 — skin rendered as dark metal-grey whatever color was set.
+  Skin primitive (11,290-11,380 verts) also has no TEXCOORD_0, so the albedo
+  image inside the file cannot map to it. Fix in lab.html: metalness=0 on every
+  template material, real skin_tone from body-templates.json at full strength
+  (old code washed it 50% toward white), generic/pupil/iris given real colors,
+  warm hemisphere/sun + ACES filmic tonemapping so tones keep their color.
+  Proof: proof-skin-camera-ai/skin-*.png (5 templates incl. women's, viewed).
+- GROUND CAMERA: smoothed broadcast camera — standing 8.2m, clinch 5.6m,
+  ground 3.7m / submission 3.35m, lower target (0.58m), steeper oblique pitch
+  (0.58), side angle to the bottom fighter (nearest side, smallest swing),
+  camera kept inside the fence, eases in and back out on stand-up.
+  camYaw (drag + movement mapping) untouched. Proof from the DEFAULT camera
+  path (no camera writes in proof): cam-0..3-*.png, viewed.
+- AI VARIETY: weighted full-arsenal selection (combo strikes, heavy, tieup/
+  suplex/spear/stunner, clinch, takedown, all 5 signatures per state, ground
+  strikes/advances/submissions/escapes) with anti-repeat novelty weighting;
+  base weights from each style's ai tendencies so grapplers grapple more and
+  strikers strike more. Every move logged+counted (moveCounts). Fixes found
+  en route: top defender had no escape vs triangle; cooldowns decrementing
+  below zero permanently disabled submissions/stand-ups (!cd gates);
+  ground/clinch action timers never ticked; submission mash loop could stall
+  forever (dominance-scaled progress/escape + submission cooldown);
+  positional escapes (mount->half->guard) and defended advances.
+  Measured AI-vs-AI octagon, 4 style pairs: distinct moves/fighter
+  BEFORE 1-5 (avg 2.8, bouts 6-9s or 124s ground loop) ->
+  AFTER mostly 6-12 (avg ~9.8 over 3 runs x 4 pairs), bouts finish 12-43s,
+  signatures 0-3 distinct per fighter per bout. Numbers:
+  proof-skin-camera-ai/ai_before.json, ai_after5_r*.json.
+  Note: before-logging only counted startAction moves; after-logging counts
+  clinch/ground/submission moves too, so part of the distinct-count rise is
+  honest counting of moves that previously went unlogged.
+- Regression: strikes 10/10, zero console/page errors, boot watchdog intact,
+  REAL MESH/SUBSTITUTE labels unchanged, Baker 0 refs, no KayKit,
+  joystick+A/B/X/Y and movement mapping unchanged.
+
+### Rigs/skeletons/poses from 2K26 + UFC 6, collision complete (game6, 2026-12-14)
+Boss order: "Rigs and skeletons and poses and all need to come from WWE 2k26
+and UFC 6 and self collision and collision and all etc everything."
+INVENTORY (exact boss material, no invented labels):
+- 2K26 rig: `assets/models/ATLAS_VANCE_rigged.glb` (Bannon pack; only true
+  2K26 rig, 175 joints parsed; in Lab as `assets/base_fighter.glb`) +
+  `atlas_175_skeleton.json` (175 joints) + `SKELETON_FOR_DUET.md`.
+- 2K26 clips: `assets/moves/2k26/clips-animit/clips-manifest.json`
+  (31,521 decoded AnimIT clips indexed, WWE 2K26 v1.06, AnimIT ClipDecoder;
+  clip payloads live in Bannon repo, not local pack),
+  `animit-move-map.json` (8,321 named moves), `role-map.json`,
+  `k26-contact-timing.json`, `clip-joint-hashes.json`.
+- Lab `assets/clips.json` provenance: canonical pose clips converted from
+  boss's AKI/GEN joint-position library — NOT 2K26 AnimIT data. Named plain;
+  wiring AnimIT payloads needs parent fetch from Bannon repo.
+- UFC 6 material in boss repos/local: NONE found (searched bannon-pack docs,
+  moves tree, manifests, workspace filenames; only Lab's own proof-ufc6).
+  MMA poses/systems are procedural/substitute built to UFC 6 system design,
+  never claimed extracted.
+RIG TRANSFER: 9 template meshes now run on the WWE 2K26 175-joint skeleton
+(runtime skin-weight transfer MB-Lab 71 -> Atlas 175 via canonical roles,
+source names in MBLAB_TO_ATLAS map; atlas bones placed at template bind
+positions/orientations; bind pose = template body exact, screenshot
+proof-collision/c-bind-super.png). boneCount reads 174 Bone objects +
+'vector' joint = 175 skin joints. Pose error on transferred rig
+0.089-0.128m (vs 0.060-0.082 on MB-Lab rig, 0.011 atlas body) — PARTIAL,
+named. Clavicle/neck aim skipped on transferred rig (collapsed volume).
+COLLISION (capsule system, window.__coll stats):
+- Self: elbow/forearm/hand vs torso capsule, torso radius per template
+  depth (super-heavyweight deepest). Stance penetration before->after:
+  super-heavyweight .097->.074m, powerhouse .042->.032, powerhouse-w
+  .078->.057 (residual = arm resting against torso volume, push-out
+  limited by reach); forced tight-guard test .229->.000.
+- Fighter vs fighter: body capsules (stand .58m / clinch .44 / ground
+  contact offsets), separation push, penetration measured.
+- Environment: cage fence radius, ring ropes bounds, mat floor.
+- Strike contact: fist/foot vs head/body/leg hurt capsules, contact point
+  marker + zone recorded; strikes regression 10/10.
+Preserved from parallel pass: grey-skin fix (real skin tones in proof
+pictures), ground camera push-in, AI move variety. Baker 0 refs, no KayKit.
+Proof: proof-collision/ (skeleton175, stance x3, selfcoll before/after,
+cage clinch, ground; numbers in proof run log).

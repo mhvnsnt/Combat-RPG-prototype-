@@ -110,11 +110,12 @@ try{renderer=new THREE.WebGLRenderer({antialias:true});}
 catch(e){try{renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'low-power'});}
  catch(e2){window.__boot.fail('3D graphics (WebGL) blocked in this browser');throw e2;}}
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12; // filmic: skin tones keep color instead of clipping to grey-white
 renderer.shadowMap.enabled=true;$('c').appendChild(renderer.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x87b5e0);scene.fog=new THREE.Fog(0x87b5e0,30,90);
 const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
-scene.add(new THREE.HemisphereLight(0xffffff,0x445566,1.3));
-const sun=new THREE.DirectionalLight(0xffffff,2.0);sun.position.set(8,14,6);sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xfff3e2,0x8a6a52,1.15)); // warm fill: blue-grey ground bounce was desaturating skin
+const sun=new THREE.DirectionalLight(0xffe9c9,2.1);sun.position.set(8,14,6);sun.castShadow=true;
 sun.shadow.camera.left=-14;sun.shadow.camera.right=14;sun.shadow.camera.top=14;sun.shadow.camera.bottom=-14;scene.add(sun);
 // ring + floor
 (function(){const floor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x3a4356}));
@@ -317,12 +318,12 @@ function groundTopPose(st,seed,t,pos,striking){
   P.hipL=[.15,.55,-.05];P.hipR=[-.15,.55,-.05];
   P.knL=[.40,.16,.10];P.knR=[-.40,.16,.10];P.ftL=[.34,.07,-.52];P.ftR=[-.34,.07,-.52];
   if(pos==='half'){P.knR=[-.18,.30,.34];P.ftR=[-.16,.10,-.10];}
- } else if(pos==='mount'){ // straddling torso, knees wide on mat, sitting tall
-  P.pelvis=[0,.66+breathe,0];P.spineLow=[0,.82,.02];P.spineMid=[0,.98,.06];P.chest=[0,1.12,.10];
-  P.neck=[0,1.26,.13];P.head=[0,1.38,.16];P.shL=[.21,1.20,.10];P.shR=[-.21,1.20,.10];
-  P.elL=[.36,.92,.22];P.elR=[-.36,.92,.22];P.haL=[.22,.66,.42];P.haR=[-.22,.66,.42];
-  P.hipL=[.17,.62,0];P.hipR=[-.17,.62,0];
-  P.knL=[.46,.14,.16];P.knR=[-.46,.14,.16];P.ftL=[.42,.07,-.44];P.ftR=[-.42,.07,-.44];
+ } else if(pos==='mount'){ // straddling torso, weight DOWN on hips, knees wide+flat on mat, leaning in
+  P.pelvis=[0,.50+breathe,-.02];P.spineLow=[0,.64,.04];P.spineMid=[0,.78,.12];P.chest=[0,.92,.20];
+  P.neck=[0,1.04,.26];P.head=[0,1.16,.30];P.shL=[.21,1.00,.20];P.shR=[-.21,1.00,.20];
+  P.elL=[.38,.72,.34];P.elR=[-.38,.72,.34];P.haL=[.24,.46,.52];P.haR=[-.24,.46,.52];
+  P.hipL=[.18,.48,-.02];P.hipR=[-.18,.48,-.02];
+  P.knL=[.54,.12,.14];P.knR=[-.54,.12,.14];P.ftL=[.50,.06,-.40];P.ftR=[-.50,.06,-.40];
  } else if(pos==='side'){ // chest across chest, sprawled base, crossface arm
   P.pelvis=[0,.42+breathe,-.30];P.spineLow=[0,.44,-.08];P.spineMid=[0,.46,.14];P.chest=[0,.48,.36];
   P.neck=[0,.50,.54];P.head=[0,.52,.70];P.shL=[.20,.52,.36];P.shR=[-.20,.52,.36];
@@ -509,7 +510,7 @@ function cloneSkinned(src){
  const clone=src.clone(true),srcBones={},cloneBones={};
  src.traverse(o=>{if(o.isBone)srcBones[o.name]=o;});
  clone.traverse(o=>{if(o.isBone)cloneBones[o.name]=o;});
- clone.traverse(o=>{if(o.isSkinnedMesh){const bones=o.skeleton.bones.map(b=>cloneBones[b.name]);
+ clone.traverse(o=>{if(o.isSkinnedMesh){const bones=o.skeleton.bones.map(b=>b?(cloneBones[b.name]||b):b);
    o.bind(new THREE.Skeleton(bones,o.skeleton.boneInverses),o.matrixWorld);}});
  return clone;}
 // Mapping bridge: canonical roles in the middle, source bone names kept on
@@ -523,6 +524,88 @@ const BONE_MAPS={
   clavL:'clavicle_L',clavR:'clavicle_R',shL:'upperarm_L',shR:'upperarm_R',
   elL:'lowerarm_L',elR:'lowerarm_R',wrL:'hand_L',wrR:'hand_R',
   legL:'thigh_L',legR:'thigh_R',kneeL:'calf_L',kneeR:'calf_R',footL:'foot_L',footR:'foot_R'}};
+
+// ---------- SKIN-WEIGHT TRANSFER: template mesh -> WWE 2K26 175-joint rig ----------
+// Boss order 2026-12-14: rigs/skeletons from WWE 2K26. Template geometry keeps
+// its own vertices/weights; joint indices remap MB-Lab 71 -> Atlas 175 through
+// canonical roles (source names kept in this map). Atlas bones are placed at
+// template bind positions; helpers keep atlas local offsets. Bind inverses are
+// computed from that bind, so bind pose = template body exactly.
+const MBLAB_TO_ATLAS={root:'J_Root',pelvis:'J_Hips',spine01:'J_Spine1',spine02:'J_Spine2',spine03:'J_Chest',
+ neck:'J_Neck',head:'J_Head',clavicle_L:'J_Clavicle_L',clavicle_R:'J_Clavicle_R',
+ upperarm_L:'J_Shoulder_L',upperarm_R:'J_Shoulder_R',lowerarm_L:'J_Elbow_L',lowerarm_R:'J_Elbow_R',
+ hand_L:'J_Wrist_L',hand_R:'J_Wrist_R',thigh_L:'J_Leg_L',thigh_R:'J_Leg_R',calf_L:'J_Knee_L',calf_R:'J_Knee_R',
+ foot_L:'J_Foot_L',foot_R:'J_Foot_R',toes_L:'J_Toe_L',toes_R:'J_Toe_R',
+ calf_twist_L:'J_Knee_L',calf_twist_R:'J_Knee_R',thigh_twist_L:'J_Leg_L',thigh_twist_R:'J_Leg_R',
+ lowerarm_twist_L:'J_Elbow_L',lowerarm_twist_R:'J_Elbow_R',
+ upperarm_twist_L:'J_Shoulder_L',upperarm_twist_R:'J_Shoulder_R',breast_L:'J_Chest',breast_R:'J_Chest'};
+for(const side of ['L','R'])for(const fg of ['thumb','index','middle','ring','pinky']){
+ const F=fg[0].toUpperCase()+fg.slice(1);
+ for(let i=0;i<4;i++){const src=fg+(i===0?'00':'0'+i)+'_'+side;
+  MBLAB_TO_ATLAS[src]='J_'+F+'F'+(fg==='thumb'?i+1:i)+'_'+side;}}
+function transferTo175(tplScene){
+ const body=cloneSkinned(template); // atlas 175 hierarchy
+ const atlasBones={},atlasOrder=[];
+ body.traverse(o=>{if(o.isBone){atlasBones[o.name]=o;}});
+ // joint order from atlas skin
+ body.traverse(o=>{if(o.isSkinnedMesh&&!atlasOrder.length)
+   for(const b of o.skeleton.bones)atlasOrder.push(b?b.name:'vector');});
+ const tplBones={},tplOrder=[];
+ tplScene.traverse(o=>{if(o.isBone)tplBones[o.name]=o;
+  if(o.isSkinnedMesh&&!tplOrder.length)for(const b of o.skeleton.bones)tplOrder.push(b.name);});
+ tplScene.updateMatrixWorld(true);body.updateMatrixWorld(true);
+ // place mapped atlas bones at template bind world positions (parents first:
+ // atlasOrder is hierarchy-ish; iterate twice to settle)
+ for(let pass=0;pass<2;pass++)for(const name of atlasOrder){
+  const src=Object.keys(MBLAB_TO_ATLAS).find(k=>MBLAB_TO_ATLAS[k]===name);
+  const ab=atlasBones[name];if(!src||!tplBones[src]||!ab)continue;
+  const wp=tplBones[src].getWorldPosition(new THREE.Vector3());
+  const wq=tplBones[src].getWorldQuaternion(new THREE.Quaternion());
+  ab.parent.updateWorldMatrix(true,false);
+  ab.position.copy(ab.parent.worldToLocal(wp.clone()));
+  const pq=ab.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+  ab.quaternion.copy(pq.multiply(wq));
+  body.updateMatrixWorld(true);}
+ // strip atlas meshes, graft template meshes with remapped joint indices
+ const strip=[];body.traverse(o=>{if(o.isSkinnedMesh)strip.push(o);});
+ for(const m of strip)m.parent.remove(m);
+ const atlasIdx={};atlasOrder.forEach((n,i)=>atlasIdx[n]=i);
+ const newBones=atlasOrder.map(n=>atlasBones[n]||atlasBones['J_Root']);
+ body.updateMatrixWorld(true);
+ const tplMeshes=[];tplScene.traverse(o=>{if(o.isSkinnedMesh)tplMeshes.push(o);});
+ for(const tm of tplMeshes){
+  const geo=tm.geometry.clone();geo.morphAttributes={};geo.morphTargetsRelative=false;
+  const si=geo.attributes.skinIndex;
+  for(let i=0;i<si.count;i++)for(let c=0;c<4;c++){
+   const old=si.getComponent(i,c),srcName=tplOrder[old];
+   const dst=MBLAB_TO_ATLAS[srcName]||'J_Hips';
+   si.setComponent(i,c,atlasIdx[dst]!==undefined?atlasIdx[dst]:atlasIdx['J_Hips']);}
+  si.needsUpdate=true;
+  const mesh=new THREE.SkinnedMesh(geo,tm.material);
+  mesh.frustumCulled=false;
+  tm.updateWorldMatrix(true,false);
+  tm.matrixWorld.decompose(mesh.position,mesh.quaternion,mesh.scale);
+  body.add(mesh);body.updateMatrixWorld(true);
+  mesh.bind(new THREE.Skeleton(newBones));}
+ body.userData.rig='wwe2k26-175';body.userData.jointCount=atlasOrder.length;
+ return body;}
+
+// ---------- COLLISION: capsules (self / fighter / environment / strike) ----------
+const COLL={selfBefore:0,selfAfter:0,fighterPen:0,envPen:0,strikeContacts:0,lastContact:null,enabled:true};
+window.__coll=COLL;
+function segSegDist(p1,p2,p3,p4){ // closest distance between segments
+ const d1=p2.clone().sub(p1),d2=p4.clone().sub(p3),r=p1.clone().sub(p3);
+ const a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r);
+ let s=0,t=0;
+ if(a>1e-9&&e>1e-9){const c=d1.dot(r),b=d1.dot(d2),den=a*e-b*b;
+  s=den>1e-9?Math.max(0,Math.min(1,(b*f-c*e)/den)):0;
+  t=(b*s+f)/e;if(t<0){t=0;s=Math.max(0,Math.min(1,-c/a));}
+  else if(t>1){t=1;s=Math.max(0,Math.min(1,(b-c)/a));}}
+ const c1=p1.clone().addScaledVector(d1,s),c2=p3.clone().addScaledVector(d2,t);
+ return{dist:c1.distanceTo(c2),c1,c2};}
+const contactMarker=(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),
+ new THREE.MeshBasicMaterial({color:0xff3355}));m.visible=false;scene.add(m);return m;})();
+
 const tplMeshCache={};
 async function loadTemplateMesh(k){
  if(tplMeshCache[k])return tplMeshCache[k];
@@ -548,7 +631,7 @@ class Fighter{
   this.action=null;this.comboStep=0;this.downT=0;this.vel=new THREE.Vector3();this.vy=0;
   this.weapon=styleKey==='brawler'?'chair':null; // brawler weapon affinity
   this.gaitPhase=0;this.speedNow=0;this.moving=false;
-  this.aiCd=1;this.blocking=false;this.template='M_ATHLETIC';this.moveLog=new Set();this.paybackUsed=false;this.reversalWindow=0;this.defense='balanced';this.flow=0;this.flowActive=0;this.flowPerk='';this.zones={head:0,body:0,leg:0};this.posState='stand';this.groundPos=null;this.partner=null;this.clinchT=0;this.groundT=0;this.subProg=0;this.subEscape=0;this.lastHitAt=-9;this.counterWindow=0;this.rocked=0;this.lastPose=null;this.poseErr=0;this.limitViol=0;this.footSkate=0;
+  this.aiCd=1;this.blocking=false;this.template='M_ATHLETIC';this.moveLog=new Set();this.moveCounts={};this.lastMove='';this.lastSigAt=-99;this.escapeCd=0;this.paybackUsed=false;this.reversalWindow=0;this.defense='balanced';this.flow=0;this.flowActive=0;this.flowPerk='';this.zones={head:0,body:0,leg:0};this.posState='stand';this.groundPos=null;this.partner=null;this.clinchT=0;this.groundT=0;this.subProg=0;this.subEscape=0;this.lastHitAt=-9;this.counterWindow=0;this.rocked=0;this.lastPose=null;this.poseErr=0;this.limitViol=0;this.footSkate=0;
   scene.add(this.root);}
  setupBody(body,real){
   if(this.body)this.root.remove(this.body);
@@ -573,12 +656,23 @@ class Fighter{
   if(t.real){ // REAL western-heart template mesh (MB-Lab bake), lazy-loaded
    try{const src=await loadTemplateMesh(k);
     if(this.template!==k)return;
-    this.setupBody(cloneSkinned(src),true);
+    this.setupBody(transferTo175(src),false);this.rig175=true;
     const sc=(1.90*t.height)/t.meshH; // uniform: proportions untouched
     this.body.scale.set(sc,sc,sc);
-    if(t.skin)this.body.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];
-     for(const m of ms)if(m.name&&m.name.startsWith('MBLab_skin')){m.color.set(t.skin);m.color.lerp(new THREE.Color(0xffffff),.5);m.roughness=.75;}}});
-    this.tplHeight=1.90*t.height;this.tplWidth=sc;this.tplSrc=t.src+' REAL MESH';this.tplReal=true;
+    // SKIN FIX: template GLBs' skin/generic/pupil/iris materials have no
+    // pbrMetallicRoughness block, so glTF defaults metallicFactor=1: skin rendered
+    // as dark metal-grey no matter the color. Skin prim also has no TEXCOORD_0,
+    // so the albedo image in the file cannot map to it. Fix: metalness 0 on every
+    // template material + the template's real skin_tone from body-templates.json
+    // at full strength (old code washed it 50% toward white).
+    this.body.traverse(o=>{if(o.isMesh){const ms=Array.isArray(o.material)?o.material:[o.material];
+     for(const m of ms){if('metalness' in m)m.metalness=0;
+      if(m.name&&m.name.startsWith('MBLab_skin')){if(t.skin)m.color.set(t.skin);m.roughness=.62;
+       if('sheen' in m){m.sheen=.35;m.sheenColor=new THREE.Color(t.skin||'#c98d5e');}}
+      else if(m.name&&m.name.startsWith('MBlab_generic')){m.color.set(0x33261e);m.roughness=.85;}
+      else if(m.name&&m.name.startsWith('MBlab_pupil')){m.color.set(0x0a0a0a);m.roughness=.25;}
+      else if(m.name&&m.name.startsWith('MBLab_Iris')){m.color.set(0x4a2c14);m.roughness=.2;}}}});
+    this.tplHeight=1.90*t.height;this.tplWidth=sc;this.tplSrc=t.src+' REAL MESH';this.tplReal=true;this.bodyDepth=(t.meshH?({ 'super-heavyweight':.487,powerhouse:.391,showman:.420,technician:.344,highflyer:.340,luchador:.322,'powerhouse-w':.371,'athletic-w':.338,'striker-w':.330}[k]||.36):.36)*sc;
    }catch(e){toast('Template mesh failed to load: '+e.message);console.error(e);}
    return;}
   // SUBSTITUTE parametric CAW shape on the 175 rig (no mesh exists for these)
@@ -648,9 +742,9 @@ class Fighter{
   this.aim(B.chest,B.neck,W('neck'));
   // MB-Lab neck segment is long: head target sits below neck bone, aiming
   // flips the head. Keep rest neck/head orientation on template rigs.
-  if(this.bodyKind!=='mblab')this.aim(B.neck,B.head,W('head'));
-  this.aim(B.clavL,B.shL,W('shL'));
-  this.aim(B.clavR,B.shR,W('shR'));
+  if(this.bodyKind!=='mblab'&&!this.rig175)this.aim(B.neck,B.head,W('head'));
+  if(!this.rig175){this.aim(B.clavL,B.shL,W('shL'));this.aim(B.clavR,B.shR,W('shR'));}
+  // transferred template rig: clavicle aim collapses shoulder volume; keep bind clavicles
   this.twoBone(B.shL,B.elL,B.wrL,V3(P.haL),V3(P.elL));
   this.twoBone(B.shR,B.elR,B.wrR,V3(P.haR),V3(P.elR));
   this.twoBone(B.legL,B.kneeL,B.footL,V3(P.ftL),V3([P.knL[0],P.knL[1],P.knL[2]+.6]));
@@ -660,6 +754,44 @@ class Fighter{
   for(const n in this.bones){if((/J_(Index|Middle|Ring|Pinky|Thumb)F[123]_/.test(n)&&!n.includes('stub'))||/^(index|middle|ring|pinky|thumb)0[123]_/.test(n)){
    this.bones[n].rotateX(curl);}}
   this.root.updateMatrixWorld(true);
+  // SELF-COLLISION: forearm/hand capsules vs torso capsule (hips->chest).
+  // Push hand target out of torso and re-solve two-bone; measure penetration.
+  if(COLL.enabled){
+   const BW=n=>this.bones[n].getWorldPosition(new THREE.Vector3());
+   const torsoA=BW(B.hips),torsoB=BW(B.chest);
+   const torsoR=Math.max(.17,(this.bodyDepth||.36)*.52);
+   for(const side of ['L','R']){
+    // UPPER ARM vs torso (boss defect: arms squashing into body on big templates)
+    for(let iter=0;iter<2;iter++){
+     const sh=BW(B['sh'+side]),el0=BW(B['el'+side]);
+     const ru=segSegDist(el0,el0,torsoA,torsoB); // elbow point: shoulder joint sits inside torso by anatomy
+     const penU=(torsoR+0.075)-ru.dist;
+     if(iter===0)COLL.selfBefore=Math.max(COLL.selfBefore,penU);
+     if(penU<=0.002){COLL.selfAfter=Math.max(COLL.selfAfter,Math.max(0,penU));break;}
+     if(iter===1){COLL.selfAfter=Math.max(COLL.selfAfter,penU);break;}
+     const awayU=el0.clone().sub(ru.c2);awayU.y*=.2;
+     if(awayU.lengthSq()<1e-6)awayU.set(side==='L'?1:-1,0,.3);
+     awayU.normalize();
+     const wr0=BW(B['wr'+side]);
+     const newEl=this.root.worldToLocal(el0.clone().addScaledVector(awayU,penU+.015));
+     const newWrU=this.root.worldToLocal(wr0.clone().addScaledVector(awayU,(penU+.015)*.55));
+     this.twoBone(B['sh'+side],B['el'+side],B['wr'+side],newWrU,newEl);
+     this.root.updateMatrixWorld(true);}
+    for(let iter=0;iter<2;iter++){
+     const el=BW(B['el'+side]),wr=BW(B['wr'+side]);
+     const r=segSegDist(el,wr,torsoA,torsoB);
+     const pen=(torsoR+0.055)-r.dist;
+     if(iter===0)COLL.selfBefore=Math.max(COLL.selfBefore,pen);
+     if(pen<=0.002){COLL.selfAfter=Math.max(COLL.selfAfter,Math.max(0,pen));break;}
+     if(iter===1){COLL.selfAfter=Math.max(COLL.selfAfter,pen);break;}
+     // push wrist target away from torso axis, in fighter-local space
+     const away=wr.clone().sub(r.c2);away.y*=.3;
+     if(away.lengthSq()<1e-6)away.set(side==='L'?1:-1,0,.4);
+     away.normalize();
+     const newWr=this.root.worldToLocal(wr.clone().addScaledVector(away,pen+.02));
+     const pole=this.root.worldToLocal(el.clone());
+     this.twoBone(B['sh'+side],B['el'+side],B['wr'+side],newWr,pole);
+     this.root.updateMatrixWorld(true);}}}
   // measured pose fidelity: wrist/foot world vs target world
   let err=0,cnt=0;
   for(const [bone,role] of [[B.wrL,'haL'],[B.wrR,'haR'],[B.footL,'ftL'],[B.footR,'ftR'],[B.head,'head']]){
@@ -673,6 +805,45 @@ class Fighter{
    if(ang<12||ang>178)this.limitViol++;}
  }
 }
+
+
+// FIGHTER vs FIGHTER body capsules + ENVIRONMENT bounds, penetration measured
+function fighterCollision(a,b){
+ if(!COLL.enabled)return;
+ const ground=a.posState.startsWith('ground')||b.posState.startsWith('ground');
+ const clinch=a.posState==='clinch'||b.posState==='clinch';
+ const minD=ground?0.30:(clinch?0.44:0.58);
+ const dx=b.root.position.x-a.root.position.x,dz=b.root.position.z-a.root.position.z;
+ const d=Math.hypot(dx,dz);
+ if(d<minD&&d>1e-4){COLL.fighterPen=Math.max(COLL.fighterPen,minD-d);
+  const push=(minD-d)/2,ux=dx/d,uz=dz/d;
+  if(!ground){a.root.position.x-=ux*push;a.root.position.z-=uz*push;
+   b.root.position.x+=ux*push;b.root.position.z+=uz*push;}}
+ for(const f of [a,b]){ // environment: cage fence / ring ropes / mat
+  if(mode==='octagon'){const rr=Math.hypot(f.root.position.x,f.root.position.z);
+   if(rr>OCT_R){COLL.envPen=Math.max(COLL.envPen,rr-OCT_R);
+    f.root.position.x*=OCT_R/rr;f.root.position.z*=OCT_R/rr;}}
+  else{for(const ax of ['x','z']){const v=f.root.position[ax];
+    if(Math.abs(v)>4.15){COLL.envPen=Math.max(COLL.envPen,Math.abs(v)-4.15);
+     f.root.position[ax]=Math.sign(v)*4.15;}}}
+  if(f.root.position.y<RING_Y){COLL.envPen=Math.max(COLL.envPen,RING_Y-f.root.position.y);
+   f.root.position.y=RING_Y;}}}
+// STRIKE CONTACT: fist/foot capsule vs head/body/leg hurt capsules
+function strikeContact(att,def){
+ const B=att.B,D=def.B;let best=null;
+ const weapons=[[B.wrL,'fist'],[B.wrR,'fist'],[B.footL,'foot'],[B.footR,'foot']];
+ const hurts=[[D.head,D.neck,'head',.13],[D.chest,D.hips,'body',.21],
+  [D.legL,D.footL,'leg',.11],[D.legR,D.footR,'leg',.11]];
+ for(const [wb,wt] of weapons){const wp=att.boneWorld(wb,new THREE.Vector3());
+  for(const [h1,h2,zone,hr] of hurts){
+   const a=def.boneWorld(h1,new THREE.Vector3()),b=def.boneWorld(h2,new THREE.Vector3());
+   const r=segSegDist(wp,wp,a,b),pen=(hr+.06)-r.dist;
+   if(!best||pen>best.pen)best={pen,zone,weapon:wt,point:r.c2};}}
+ if(best&&best.pen>-0.40){COLL.strikeContacts++;COLL.lastContact=
+  {zone:best.zone,weapon:best.weapon,pen:+best.pen.toFixed(3)};
+  contactMarker.position.copy(best.point);contactMarker.visible=true;
+  setTimeout(()=>contactMarker.visible=false,350);}
+ return best;}
 
 // ---------- lab state ----------
 let mode='menu',playing=false,player=null,enemy=null,lineup=[];
@@ -780,9 +951,11 @@ const STATE_GRAPH=['far','mid','pocket','clinch:collar','clinch:plum','clinch:ov
  'ground:guard','ground:half','ground:side','ground:mount','ground:back','ground:turtle',
  'ground:northsouth','ground:legent','knockdown','getup','rocked','flow','ko','submission'];
 function rangeState(f,opp){const d=dist(f,opp);return d>3?'far':d>1.8?'mid':'pocket';}
+function logMove(f,name){if(!f||!name)return;if(!f.moveLog)f.moveLog=new Set();if(!f.moveCounts)f.moveCounts={};
+ f.moveLog.add(name);f.moveCounts[name]=(f.moveCounts[name]||0)+1;f.lastMove=name;}
 function startAction(f,opp,name){
  const def=ACTIONS[name];if(!def||f.action||f.state==='down'||f.state==='ko')return false;
- const cost=def.signature?(f.flowActive>0?8:26):def.grapple?16:9;
+ const cost=def.signature?(f.flowActive>0?8:20):def.grapple?16:9;
  if(f.stam<cost){toast('Not enough stamina');return false;}f.stam-=cost;
  if(def.signature&&f.flowActive>0){f.flow=Math.max(0,f.flow-55);toast('⚡ '+SIGNATURES[name]);}
  // SOFT LOCK-ON (2K/Tekken standard): face nearest opponent, step into range
@@ -790,7 +963,7 @@ function startAction(f,opp,name){
   const range=def.range*f.st.strikeRange, d=dist(f,opp);
   if(d>range*.82&&d<range+1.6){const step=Math.min(d-range*.78,1.1);
    f.root.position.x+=Math.sin(f.face)*step;f.root.position.z+=Math.cos(f.face)*step;}}
- if(f.moveLog)f.moveLog.add(def.arsenalName||name);
+ logMove(f,def.arsenalName||name);if(def.signature)f.lastSigAt=f.t;
  f.action={name,def,t:0,dur:def.dur/(f.st.strikeSpeed*f.seed.speedMul),hitDone:false,opp};
  f.state=def.grapple?'grapple':'strike';
  if(def.weaponVisual&&f.chair)f.chair.visible=true;
@@ -799,7 +972,7 @@ function startAction(f,opp,name){
   opp.face=f.face;}
  return true;}
 function resolveHit(f){
- if(f.moveLog)f.moveLog.add(f.action.def.arsenalName||f.action.name);
+ const _opp=f===player?enemy:player;if(_opp)strikeContact(f,_opp);
  const a=f.action,opp=a.opp;if(!opp||opp.state==='ko')return;
  const range=a.def.range*(a.def.grapple?f.st.grappleRange:f.st.strikeRange);
  let d=dist(f,opp),ang=angleTo(f,opp);
@@ -819,7 +992,7 @@ function resolveHit(f){
    opp.counterWindow=1.2;gainFlow(opp,'counter',10);
    toast(opp.st.name+' slips it — counter window');dmgNum(opp.root.position,'SLIP','#9fd8ff');
    f.stam=clamp(f.stam-5,0,100);refreshHUD();return;}
-  let dmg=a.def.dmg*(a.def.grapple?f.st.grappleDmg:f.st.strikeDmg)*f.seed.powerMul;
+  let dmg=a.def.dmg*(a.def.grapple?f.st.grappleDmg:f.st.strikeDmg)*f.seed.powerMul*(f.aiDriven?.6:1);
   if(f.counterWindow>0){dmg*=DEFENSES[f.defense].counter;f.counterWindow=0;}
   if(f.flowActive>0)dmg*=1.22; // Flow perk: finishing power
   if(opp.blocking)dmg*=defS.blockFactor;
@@ -843,11 +1016,11 @@ function resolveHit(f){
   if(a.def.takedownAfter&&opp.state!=='ko')setTimeout(()=>{if(opp.hp>0)tryTakedown(f,opp,true);},260);
  } else {f.stam=clamp(f.stam-6,0,100);f.flow=clamp(f.flow-4,0,100); // whiffs cost stamina + Flow
   toast(a.name+' whiffs ('+d.toFixed(1)+'m)');refreshHUD();}}
-function playerStrike(){if(!playing||!player)return;
+function playerStrike(){if(!playing||!player)return;player.aiDriven=false;
  const seq=player.st.combo;const name=seq[player.comboStep%seq.length];player.comboStep++;
  startAction(player,enemy,name);}
-function playerHeavy(){if(!playing||!player)return;startAction(player,enemy,player.weapon?'weapon':player.st.heavy);}
-function playerGrapple(){if(!playing||!player)return;
+function playerHeavy(){if(!playing||!player)return;player.aiDriven=false;startAction(player,enemy,player.weapon?'weapon':player.st.heavy);}
+function playerGrapple(){if(!playing||!player)return;player.aiDriven=false;
  startAction(player,enemy,player.styleKey==='wrestler'&&player.comboStep%2?'suplex':'tieup');player.comboStep++;}
 // ---------- UFC 6 MMA grappling: clinch / takedown / ground / submission ----------
 function setPair(a,b,state,pos){a.posState=state;b.posState=state;a.partner=b;b.partner=a;
@@ -885,15 +1058,15 @@ function tryClinch(f,opp){
   f.styleKey==='muaythai'?'plum':f.styleKey==='wrestler'?'collar':
   f.styleKey==='judo'?'overunder':f.styleKey==='shoot'?'facelock':
   f.styleKey==='lucha'?'ropes':'overunder';
- opp.clinchType=f.clinchType;toast('Clinch: '+f.clinchType.toUpperCase());
+ opp.clinchType=f.clinchType;logMove(f,'clinch:'+f.clinchType);toast('Clinch: '+f.clinchType.toUpperCase());
  gainFlow(f,'clinch',12);toast(f.st.name+' ties up in the clinch');banner('CLINCH',900);refreshHUD();return true;}
 function clinchKnee(f,opp){
  if(f.posState!=='clinch'||f.stam<10)return false;f.stam-=10;f.clinchAttack=.45;
- const dmg=8*f.st.grappleDmg;opp.hp-=dmg;opp.zones.body+=dmg;opp.stam=clamp(opp.stam-7,0,100);
+ const dmg=8*f.st.grappleDmg*(f.aiDriven?.6:1);opp.hp-=dmg;opp.zones.body+=dmg;opp.stam=clamp(opp.stam-7,0,100);
  dmgNum(opp.root.position,'-'+Math.round(dmg));gainFlow(f,'clinch',9);
- toast(f.st.name+' clinch knee');checkKO(opp,f);refreshHUD();return true;}
+ logMove(f,'clinch knee ('+(f.clinchType||'clinch')+')');toast(f.st.name+' clinch knee');checkKO(opp,f);refreshHUD();return true;}
 function breakClinch(f,opp){if(f.posState!=='clinch')return false;
- clearPair(f);const dir=f.root.position.clone().sub(opp.root.position);dir.y=0;dir.normalize();
+ logMove(f,'break clinch');clearPair(f);const dir=f.root.position.clone().sub(opp.root.position);dir.y=0;dir.normalize();
  opp.vel.add(dir.multiplyScalar(-3));f.vel.add(dir.multiplyScalar(3));
  toast('Clinch broken');return true;}
 function tryTakedown(f,opp,force){
@@ -906,42 +1079,47 @@ function tryTakedown(f,opp,force){
  const sprawlBase=opp.defense==='sturdy'?.42:opp.defense==='evasive'?.34:opp.defense==='philly'?.22:.30;
  const sprawlChance=force?0:clamp(sprawlBase+(opp.stam-50)*.002-(f.st.grappleDmg-1)*.18,.05,.8);
  if(Math.random()<sprawlChance){opp.sprawlT=.8;gainFlow(opp,'counter',12);
-  toast(opp.st.name+' SPRAWLS — takedown stuffed');banner('SPRAWL!',1000);f.stam=clamp(f.stam-8,0,100);
+  logMove(opp,'sprawl');toast(opp.st.name+' SPRAWLS — takedown stuffed');banner('SPRAWL!',1000);f.stam=clamp(f.stam-8,0,100);
   refreshHUD();return 'sprawled';}
- const dmg=9*f.st.grappleDmg;opp.hp-=dmg;opp.zones.body+=dmg;
+ const dmg=9*f.st.grappleDmg*(f.aiDriven?.6:1);opp.hp-=dmg;opp.zones.body+=dmg;
  setPair(f,opp,'ground','guard');f.posState='groundTop';opp.posState='groundBottom';
  f.groundT=0;opp.groundT=0;f.tdLand=.65;opp.tdLand=.65;faceToward(f,opp);
- gainFlow(f,'takedown',20);dmgNum(opp.root.position,'-'+Math.round(dmg));
+ logMove(f,'double-leg takedown');gainFlow(f,'takedown',20);dmgNum(opp.root.position,'-'+Math.round(dmg));
  toast(f.st.name+' double-leg TAKEDOWN');banner('TAKEDOWN!',1100);checkKO(opp,f);refreshHUD();return true;}
 function groundStrike(f,opp){
  if(f.posState!=='groundTop'||f.stam<8)return false;f.stam-=8;f.groundAttack=.5;
  const posMul=f.groundPos==='mount'?1.5:f.groundPos==='back'?1.35:f.groundPos==='side'?1.2:1.0;
- const dmg=7*posMul*f.st.strikeDmg;opp.hp-=dmg;opp.zones.head+=dmg;
+ const dmg=7*posMul*f.st.strikeDmg*(f.aiDriven?.6:1);opp.hp-=dmg;opp.zones.head+=dmg;
  dmgNum(opp.root.position,'-'+Math.round(dmg));gainFlow(f,'ground',10);
- toast(f.st.name+' ground & pound ('+f.groundPos+')');checkKO(opp,f);refreshHUD();return true;}
+ logMove(f,'ground & pound ('+f.groundPos+')');toast(f.st.name+' ground & pound ('+f.groundPos+')');checkKO(opp,f);refreshHUD();return true;}
 function advancePosition(f,opp){
  if(f.posState!=='groundTop')return false;
  const order=['guard','half','side','northsouth','mount','turtle','back','legent'];const i=order.indexOf(f.groundPos);
  if(i<0||i>=order.length-1){toast('Top of the ladder — hunt the submission');return false;}
- f.groundPos=order[i+1];opp.groundPos=f.groundPos;gainFlow(f,'ground',8);
+ f.groundPos=order[i+1];opp.groundPos=f.groundPos;logMove(f,'advance to '+f.groundPos);gainFlow(f,'ground',8);
  toast(f.st.name+' advances to '+f.groundPos.toUpperCase());banner(f.groundPos.toUpperCase()+' CONTROL',900);
  refreshHUD();return true;}
 function trySubmission(f,opp){
  if(f.posState==='groundBottom'&&f.groundPos==='guard'){ // triangle from guard: bottom attacks
-  f.subType='triangle';f.subProg=Math.max(f.subProg,18);f.submitting=true;opp.escapeMash=0;
-  banner('TRIANGLE ATTEMPT!',1200);gainFlow(f,'ground',10);return true;}
- if(f.posState!=='groundTop')return false;
- f.subType=SUB_BY_POS[f.groundPos]||'armbar';
- f.subProg=Math.max(f.subProg,18);f.submitting=true;opp.escapeMash=0;
+  f.subType='triangle';f.subProg=Math.max(f.subProg,10);f.submitting=true;opp.escapeMash=0;
+  logMove(f,'submission:triangle');banner('TRIANGLE ATTEMPT!',1200);gainFlow(f,'ground',10);return true;}
+ if(f.posState!=='groundTop'||f.submitting)return false;
+ f.subType=SUB_BY_POS[f.groundPos]||'armbar';logMove(f,'submission:'+f.subType);
+ f.subProg=Math.max(f.subProg,10);f.submitting=true;opp.escapeMash=0;
  banner(f.subType.toUpperCase()+' ATTEMPT!',1200);toast(opp===player?'Mash Y to escape!':'He is hunting the choke');
  gainFlow(f,'ground',8);return true;}
-function escapeAttempt(f){ // defender mashes / AI rolls
- if(f.posState!=='groundBottom')return false;const top=f.partner;
+function escapeAttempt(f){ // defender mashes / AI rolls (either ground role)
+ if(f.posState!=='groundBottom'&&f.posState!=='groundTop')return false;const top=f.partner;logMove(f,'escape attempt');
  f.escapeMash=(f.escapeMash||0)+1;f.stam=clamp(f.stam-3,0,100);
- if(top&&top.submitting){top.subProg=clamp(top.subProg-9,0,100);
-  if(top.subProg<=0){top.submitting=false;f.scrambleCd=2.5;toast(f.st.name+' ESCAPES the submission — still on the ground');banner('ESCAPED!',1000);}}
- else if(!f.scrambleCd&&Math.random()<.45){ // scramble: rises from mat, animated
-  standUp(f);toast(f.st.name+' scrambles to the feet');}
+ if(top&&top.submitting){const dom=(f.groundPos==='mount'||f.groundPos==='back')?6:(f.groundPos==='side'||f.groundPos==='northsouth'||f.groundPos==='legent')?8:10;
+  top.subProg=clamp(top.subProg-dom*(f.stam<20?.5:1),0,100); // dominant position + tired defender: hold tightens, no infinite mash loop
+  if(top.subProg<=0){top.submitting=false;top.subCd=7;f.scrambleCd=2.5;toast(f.st.name+' ESCAPES the submission — still on the ground');banner('ESCAPED!',1000);}}
+ else if(f.posState==='groundBottom'&&!(f.scrambleCd>0)){
+  const IMPROVE={legent:'guard',back:'turtle',turtle:'half',mount:'half',northsouth:'side',side:'half',half:'guard'};
+  if(IMPROVE[f.groundPos]&&Math.random()<.6){ // positional escape: climb back toward guard
+   f.groundPos=IMPROVE[f.groundPos];if(top)top.groundPos=f.groundPos;f.scrambleCd=.9;
+   logMove(f,'escape to '+f.groundPos);toast(f.st.name+' escapes to '+f.groundPos.toUpperCase());}
+  else if(Math.random()<.5){standUp(f);toast(f.st.name+' scrambles to the feet');}}
  refreshHUD();return true;}
 function standUp(f){if(f.posState!=='groundBottom'&&f.posState!=='groundTop')return false;
  const wasBottom=f.posState==='groundBottom',partner=f.partner,pos=f.groundPos;clearPair(f);
@@ -950,7 +1128,7 @@ function standUp(f){if(f.posState!=='groundBottom'&&f.posState!=='groundTop')ret
  if(partner&&partner.state!=='ko'){partner.getupGround={t:0,dur:.9,
   from:wasBottom?groundTopPose(partner.st,partner.seed,partner.t,pos,false):lyingPose()};
   partner.state='getupGround';}
- toast(f.st.name+' stands up');return true;}
+ logMove(f,'stand up / scramble');toast(f.st.name+' stands up');return true;}
 function setWrestlingState(f,opp,kind){ // tieup/waistlock/facelock/buckle/apron
  if(dist(f,opp)>2.6)return false;faceToward(f,opp);setPair(f,opp,'clinch');
  f.clinchType=kind;opp.clinchType=kind;
@@ -959,19 +1137,63 @@ function setWrestlingState(f,opp,kind){ // tieup/waistlock/facelock/buckle/apron
  gainFlow(f,'grapple',10);toast(kind.toUpperCase()+' — '+f.st.name);refreshHUD();return true;}
 function checkKO(opp,f){if(opp.hp<=0&&opp.state!=='ko'){opp.hp=0;clearPair(opp);opp.state='ko';opp.downT=999;
  banner((mode==='octagon'?'KO! ':'K.O.! ')+(opp===player?'RIVAL WINS':'YOU WIN'),3000);boutOver=true;roundLive=false;}}
-function playerSignature(){if(!playing||!player)return;
- if(player.posState==='groundTop'){trySubmission(player,enemy);return;}
+function playerSignature(){if(!playing||!player)return;player.aiDriven=false;
+ if(player.posState==='groundTop'){if(enemy.submitting)escapeAttempt(player);else trySubmission(player,enemy);return;}
  if(player.posState==='groundBottom'){escapeAttempt(player);return;}
  if(player.posState==='clinch'){clinchKnee(player,enemy);return;}
  const id=pickSignature(player);toast('⚡ '+ACTIONS[id].arsenalName);startAction(player,enemy,id);}
-function playerClinchTakedown(){if(!playing||!player)return;
+function playerClinchTakedown(){if(!playing||!player)return;player.aiDriven=false;
  if(player.posState==='clinch'){tryTakedown(player,enemy);return;}
  if(player.posState==='groundTop'){advancePosition(player,enemy);return;}
  if(player.posState==='groundBottom'){escapeAttempt(player);return;}
  if(dist(player,enemy)<1.7)tryClinch(player,enemy);else tryTakedown(player,enemy);}
+// ---------- AI move selection: full arsenal, style tendencies, anti-repeat ----------
+// Every option is weighted by the style's tendencies, then divided by how often
+// this fighter has already used it (novelty), so the AI rotates through its whole
+// arsenal — combo strikes, heavy, grapples, clinch/takedown, all 5 signatures,
+// ground strikes/advances/submissions — instead of spamming 4-5 moves.
+// Grapplers still grapple more and strikers still strike more: the base weights
+// come straight from each style's ai {strike,grapple,heavy} tendencies.
+function noveltyW(f,name,w){let c=0;if(f.moveCounts)for(const k in f.moveCounts)if(k===name||k.startsWith(name+':'))c+=f.moveCounts[k];
+ return w/(1+c*.85)*(f.lastMove===name?.22:1);}
+function pickWeighted(f,opts){ // opts: [name, weight, fn]
+ let tot=0;const ws=opts.map(o=>{const w=Math.max(0,noveltyW(f,o[0],o[1]));tot+=w;return w;});
+ if(tot<=0)return false;let r=Math.random()*tot;
+ for(let i=0;i<opts.length;i++){r-=ws[i];if(r<=0)return opts[i][2]();}
+ return opts[opts.length-1][2]();}
+function sigOptions(f,opp,state,wMul){
+ // all 5 signatures for the state, each individually novelty-weighted;
+ // stamina + a per-fighter signature cooldown pace them between other moves
+ const cost=f.flowActive>0?8:20;
+ if(f.stam<cost||f.t-(f.lastSigAt||-99)<2.0)return [];
+ return arsenalFor(f).filter(id=>ACTIONS[id].state===state)
+  .map(id=>[ACTIONS[id].arsenalName,wMul,()=>startAction(f,opp,id)]);}
+function aiStandPick(f,opp,oct){
+ const ai=f.st.ai,opts=[];
+ const strikes=[...new Set([...f.st.combo,'jab','hook','uppercut','heelkick'])];
+ for(const m of strikes)opts.push([m,ai.strike*(f.st.combo.includes(m)?1.6:.8),()=>startAction(f,opp,m)]);
+ opts.push([f.st.heavy,ai.heavy*1.7,()=>startAction(f,opp,f.weapon?'weapon':f.st.heavy)]);
+ const grapW=ai.grapple;
+ opts.push(['tieup',grapW*.9,()=>startAction(f,opp,'tieup')]);
+ opts.push(['suplex',grapW*(['wrestler','judo','strongstyle','sambo'].includes(f.styleKey)?1.1:.45),()=>startAction(f,opp,'suplex')]);
+ opts.push(['spear',grapW*(['mma','bjj','sambo','lucha','shoot'].includes(f.styleKey)?1.0:.35),()=>startAction(f,opp,'spear')]);
+ opts.push(['stunner',grapW*.4,()=>startAction(f,opp,'stunner')]);
+ if(oct){
+  opts.push(['clinch',grapW*1.25,()=>tryClinch(f,opp)]);
+  opts.push(['double-leg takedown',grapW*1.15,()=>tryTakedown(f,opp)]);
+ }
+ const sigW=.22+(f.flow/100)*.40+(f.flowActive>0?.35:0); // Flow builds toward signatures, not a hard gate
+ opts.push(...sigOptions(f,opp,'stand',sigW));
+ const afford=opts.filter(o=>{const def=ACTIONS[o[0]];
+  if(!def)return true; // clinch/takedown/signature options gate themselves
+  return f.stam>=(def.grapple?16:9);});
+ return pickWeighted(f,afford.length?afford:opts);}
 function aiThink(f,opp,dt){
+ f.aiDriven=true; // AI pacing: AI-driven damage scaled below so bouts last long enough to show the arsenal
  if(f.state==='ko'||f.state==='down')return;
- if(mode==='octagon'){
+ if(f.escapeCd>0)f.escapeCd-=dt;
+ const oct=mode==='octagon';
+ if(oct){
   f.aiCd-=dt;
   if(f.posState==='stand'&&!f.action&&dist(f,opp)>2.35){faceToward(f,opp);
    const sp=moveSpeedOf(f)*dt;f.speedNow=moveSpeedOf(f);f.moving=true;
@@ -979,24 +1201,42 @@ function aiThink(f,opp,dt){
    f.root.position.x+=(Math.sin(f.face)+Math.cos(f.face)*strafe*.5)*sp;
    f.root.position.z+=(Math.cos(f.face)-Math.sin(f.face)*strafe*.5)*sp;
    if(f.aiCd>0)return;}
-  if(f.aiCd>0)return;f.aiCd=.3+Math.random()*.5;
-  if(f.posState==='groundTop'){const r=Math.random();
+  if(opp.submitting&&(f.posState==='groundTop'||f.posState==='groundBottom')){ // defender mashes at mash rate, not think rate
+   if(f.escapeCd<=0){escapeAttempt(f);f.escapeCd=.36;}return;}
+  if(f.aiCd>0)return;f.aiCd=.85+Math.random()*.75;
+  if(f.posState==='groundTop'){
    if(f.submitting)return;
-   if(r<.42)groundStrike(f,opp);else if(r<.68)advancePosition(f,opp);else if(r<.86)trySubmission(f,opp);else startAction(f,opp,pickSignature(f));return;}
-  if(f.posState==='groundBottom'){escapeAttempt(f);if(!(f.partner&&f.partner.submitting)&&!f.scrambleCd&&Math.random()<.3)standUp(f);return;}
-  if(f.posState==='clinch'){const r=Math.random();
-   if(r<.45)clinchKnee(f,opp);else if(r<.75)tryTakedown(f,opp);else breakClinch(f,opp);return;}
+   const ai=f.st.ai,dom=['mount','back','side','northsouth','legent'].includes(f.groundPos);
+   const opts=[
+    ['ground & pound ('+f.groundPos+')',.30+ai.strike*.7,()=>groundStrike(f,opp)],
+    ...sigOptions(f,opp,'groundTop',.35)];
+   if(!(f.subCd>0))opts.push(['submission:'+(SUB_BY_POS[f.groundPos]||'armbar'),(dom?.50:.12)+ai.grapple*.55,()=>trySubmission(f,opp)]);
+   if(f.groundPos!=='legent'){const _ord=['guard','half','side','northsouth','mount','turtle','back','legent'];
+    opts.push(['advance to '+_ord[_ord.indexOf(f.groundPos)+1],.30+ai.grapple*.7,()=>{
+     if(Math.random()<.3){logMove(opp,'defend the advance');toast(opp.st.name+' defends the advance');return false;}
+     return advancePosition(f,opp);}]);}
+   if(f.groundPos==='guard'&&ai.strike>.5)opts.push(['stand up / scramble',.18,()=>standUp(f)]); // striker lets him up
+   pickWeighted(f,opts);return;}
+  if(f.posState==='groundBottom'){
+   const ai=f.st.ai,opts=[['escape attempt',.35,()=>escapeAttempt(f)]];
+   if(!(f.scrambleCd>0))opts.push(['stand up / scramble',.45+ai.strike*.7,()=>standUp(f)]);
+   if(f.groundPos==='guard'&&!(f.subCd>0))opts.push(['submission:triangle',.12+ai.grapple*.8,()=>trySubmission(f,opp)]);
+   pickWeighted(f,opts);return;}
+  if(f.posState==='clinch'){const ai=f.st.ai;
+   pickWeighted(f,[
+    ['clinch knee ('+(f.clinchType||'clinch')+')',.35+ai.strike*.5,()=>clinchKnee(f,opp)],
+    ['double-leg takedown',.25+ai.grapple*1.1,()=>tryTakedown(f,opp)],
+    ['break clinch',.12+ai.strike*.35,()=>breakClinch(f,opp)],
+    ...sigOptions(f,opp,'clinch',.4)]);return;}
   if(f.action)return;
   faceToward(f,opp);const d=dist(f,opp),ai=f.st.ai;
-  if((f.flowActive>0||f.flow>45)&&d<2.8&&Math.random()<.75){startAction(f,opp,pickSignature(f));return;}
   if(d>2.4){const sp=moveSpeedOf(f)*dt;f.speedNow=moveSpeedOf(f);f.moving=true;
    const strafe=Math.sin(f.t*1.7)*ai.strafe;
    f.root.position.x+=(Math.sin(f.face)+Math.cos(f.face)*strafe*.5)*sp;
    f.root.position.z+=(Math.cos(f.face)-Math.sin(f.face)*strafe*.5)*sp;return;}
-  f.moving=false;f.speedNow=0;const r=Math.random();
-  if(r<ai.block*.3){f.blocking=true;f.blockT=.55;return;}
-  if(r<ai.grapple*.85){if(d<1.7)tryClinch(f,opp);else tryTakedown(f,opp);return;}
-  startAction(f,opp,Math.random()<.3?f.st.heavy:f.st.combo[Math.floor(Math.random()*3)]);return;}
+  f.moving=false;f.speedNow=0;
+  if(Math.random()<ai.block*.4){f.blocking=true;f.blockT=.55;return;}
+  aiStandPick(f,opp,true);return;}
  if(f.action)return;
  f.aiCd-=dt;const d=dist(f,opp);faceToward(f,opp);
  const ai=f.st.ai;
@@ -1007,12 +1247,9 @@ function aiThink(f,opp,dt){
   f.moving=true;return;}
  f.moving=false;f.speedNow=0;
  if(f.aiCd>0)return;
- f.aiCd=.3+Math.random()*.55;
- const r=Math.random();
- if(r<ai.block*.35){f.blocking=true;f.blockT=.55;return;}
- const pick=r<ai.strike?f.st.combo[Math.floor(Math.random()*3)]:
-   r<ai.strike+ai.grapple?(f.styleKey==='wrestler'?'suplex':'tieup'):(f.weapon?'weapon':f.st.heavy);
- startAction(f,opp,pick);}
+ f.aiCd=.85+Math.random()*.75;
+ if(Math.random()<ai.block*.4){f.blocking=true;f.blockT=.55;return;}
+ aiStandPick(f,opp,false);}
 function updateFighter(f,opp,dt){
  f.t+=dt;f.stam=clamp(f.stam+dt*(f.posState==='groundBottom'?7:13),0,100);
  if(f.flowActive>0){f.flowActive-=dt;f.flow=clamp(f.flow-dt*7,0,100);
@@ -1025,10 +1262,12 @@ function updateFighter(f,opp,dt){
   toast('Payback: stamina restored, Flow surging');}
  if(f.rocked>0)f.rocked-=dt;
  if(f.scrambleCd>0)f.scrambleCd-=dt;
+ if(f.subCd>0)f.subCd-=dt;
  if(f.sprawlT>0)f.sprawlT-=dt;
  if(f.clinchAttack>0)f.clinchAttack-=dt;
  if(f.groundAttack>0)f.groundAttack-=dt;
- if(f.submitting&&f.partner){f.subProg=clamp(f.subProg+dt*16,0,100);
+ if(f.submitting&&f.partner){const dom=(f.groundPos==='mount'||f.groundPos==='back')?20:(f.groundPos==='side'||f.groundPos==='northsouth'||f.groundPos==='legent')?16:13;
+  f.subProg=clamp(f.subProg+dt*dom,0,100); // dominant holds finish; escape mash alone cannot stall forever
   if(f.subProg>=100){const opp=f.partner;f.submitting=false;opp.hp=0;clearPair(opp);
    opp.state='ko';opp.downT=999;banner('SUBMISSION! '+(opp===player?'RIVAL WINS':'YOU WIN'),3200);
    boutOver=true;roundLive=false;}}
@@ -1046,6 +1285,11 @@ function updateFighter(f,opp,dt){
  else{f.root.position.x=clamp(f.root.position.x,-4.15,4.15);
   f.root.position.z=clamp(f.root.position.z,-4.15,4.15);}
  f.root.rotation.y=f.face;
+ // action timer in ground/clinch (pose stays ground/clinch; hit still resolves)
+ if(f.action&&(f.posState==='groundTop'||f.posState==='groundBottom'||f.posState==='clinch')){
+  const a=f.action;a.t+=dt;const ph=a.t/a.dur;
+  if(!a.hitDone&&ph>=a.def.contact){a.hitDone=true;if(!a.recv)resolveHit(f);}
+  if(ph>=1&&f.action===a){f.action=null;if(f.state==='strike'||f.state==='grapple')f.state='idle';}}
  // pose selection
  let P;
  if(f.state==='ko'||f.state==='down'){
@@ -1084,12 +1328,18 @@ function updateFighter(f,opp,dt){
  } else P=stancePose(f.st,f.seed,f.t,false);
  if(f.chair)f.chair.visible=!!(f.action&&(f.action.name==='weapon'||f.action.def.weaponVisual));
  f.applyPose(P);
+ if(f.action&&opp&&Math.abs(f.action.t/f.action.dur-f.action.def.contact)<.25)strikeContact(f,opp);
 }
 
 // ---------- input: corrected industry-standard mapping ----------
 // Camera forward angle = camYaw. Push up = away from camera. Right = screen right.
 // ang = camYaw + atan2(-mx,-mz)  (old build had atan2(mx,-mz): left/right inverted)
 let camYaw=Math.PI,camPitch=.38,joyVec={x:0,y:0};const keys={};
+// Smoothed broadcast camera: distance/pitch/target-height/yaw-offset ease toward
+// per-state framing (standing wide, clinch mid, ground close+low+side-angled so
+// both bodies and the hold read on the mat), then ease back on stand-up.
+// camYaw itself (drag + movement mapping) is never touched by this.
+let camDistS=8.2,camPitchS=.38,camTargetYS=1.25,camYawOffS=0;
 function inputAngle(mx,mz,yaw){return yaw+Math.atan2(-mx,-mz);}
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
  if(e.key===' '||e.key.toLowerCase()==='j')playerStrike();
@@ -1112,7 +1362,7 @@ addEventListener('pointermove',e=>{if(dragging){camYaw-=(e.clientX-dragging.x)*.
 addEventListener('pointerup',()=>dragging=null);
 $('bA').addEventListener('pointerdown',e=>{e.preventDefault();
  if(player&&player.posState==='clinch')clinchKnee(player,enemy);
- else if(player&&player.posState==='groundTop')groundStrike(player,enemy);
+ else if(player&&player.posState==='groundTop'){if(enemy.submitting)escapeAttempt(player);else groundStrike(player,enemy);}
  else if(player&&player.posState==='groundBottom')escapeAttempt(player);
  else playerStrike();});
 $('bB').addEventListener('pointerdown',e=>{e.preventDefault();
@@ -1136,9 +1386,9 @@ function resetFighters(){
  for(const [f,x,face] of [[player,-1.6,Math.PI/2],[enemy,1.6,-Math.PI/2]]){
   f.hp=100;f.stam=100;f.state='idle';f.action=null;f.vel.set(0,0,0);f.vy=0;f.comboStep=0;
   f.flow=0;f.flowActive=0;f.zones={head:0,body:0,leg:0};f.posState='stand';f.groundPos=null;
-  f.partner=null;f.subProg=0;f.submitting=false;f.rocked=0;f.sprawlT=0;f.blocking=false;f.getup=null;f.moveLog=new Set();f.paybackUsed=false;f.sigStep=0;
+  f.partner=null;f.subProg=0;f.submitting=false;f.rocked=0;f.sprawlT=0;f.blocking=false;f.getup=null;f.moveLog=new Set();f.moveCounts={};f.lastMove='';f.lastSigAt=-99;f.escapeCd=0;f.paybackUsed=false;f.sigStep=0;
   f.root.position.set(x,RING_Y,0);f.face=face;f.root.visible=true;}
- camYaw=Math.PI/2;refreshHUD();}
+ camYaw=Math.PI/2;camDistS=8.2;camPitchS=camPitch;camTargetYS=1.25;camYawOffS=0;refreshHUD();}
 function startMode(m){
  clearLineup();for(const f of[player,enemy])if(f&&f.chair)f.chair.visible=false;
  if(player)player.skelHelper.visible=skelOn;if(enemy)enemy.skelHelper.visible=skelOn;mode=m;playing=(m==='fight'||m==='aivai'||m==='octagon');
@@ -1229,7 +1479,7 @@ function animate(){requestAnimationFrame(animate);
   if(mode==='fight'||mode==='aivai'||mode==='octagon'){
    lockPairPositions(dt);
    updateFighter(player,enemy,dt);updateFighter(enemy,player,dt);
-   lockPairPositions(dt);refreshHUD();}
+   lockPairPositions(dt);fighterCollision(player,enemy);refreshHUD();}
   else if(mode==='rig'){player.t+=dt;
    const P=stancePose(player.st,player.seed,player.t,false);
    if(window.__rigPose==='rest'){player.resetBones();player.root.updateMatrixWorld(true);}
@@ -1243,14 +1493,33 @@ function animate(){requestAnimationFrame(animate);
   else if(mode==='rig'){target=player.root.position.clone();target.y+=1.05;
    const a=performance.now()*.00022;
    camera.position.set(Math.sin(a)*4.6,2.0,Math.cos(a)*4.6);camera.lookAt(target);}
-  else{target=player.root.position.clone().add(enemy.root.position).multiplyScalar(.5);target.y+=1.25;
+  else{target=player.root.position.clone().add(enemy.root.position).multiplyScalar(.5);
    const onGround=[player,enemy].some(f=>f.posState==='groundTop'||f.posState==='groundBottom'||f.submitting);
-   if(onGround&&mode!=='menu'){dist=5.0;target.y=player.root.position.y+.55;} // ground camera: close + low so mat work reads
+   const inClinch=[player,enemy].some(f=>f.posState==='clinch');
+   const submitting=player.submitting||enemy.submitting;
+   // desired framing per state; ground = close, lower than standing camera,
+   // steeper oblique + side angle (bodies' length across frame, hold visible)
+   let dDist=8.2,dPitch=camPitch,dTY=1.25,dYawOff=0;
+   if(onGround&&mode!=='menu'){dDist=submitting?3.35:3.7;dPitch=submitting?.54:.58;dTY=.58;
+    const bot=player.posState==='groundBottom'?player:enemy.posState==='groundBottom'?enemy:player;
+    const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+    const o1=wrap(bot.face+Math.PI/2-camYaw),o2=wrap(bot.face-Math.PI/2-camYaw);
+    dYawOff=Math.abs(o1)<Math.abs(o2)?o1:o2;} // nearest side, smallest swing
+   else if(inClinch&&mode!=='menu'){dDist=5.6;dPitch=Math.max(camPitch,.42);dTY=1.05;}
+   const k=1-Math.exp(-dt*4.2); // smooth in and back out, no snap
+   camDistS+=(dDist-camDistS)*k;camPitchS+=(dPitch-camPitchS)*k;
+   camTargetYS+=(dTY-camTargetYS)*k;
+   camYawOffS+=Math.atan2(Math.sin(dYawOff-camYawOffS),Math.cos(dYawOff-camYawOffS))*k;
+   target.y+=camTargetYS;
    if(mode==='menu'){target=player.root.position.clone();target.y+=1.1;
     const a=performance.now()*.00025;
     camera.position.set(player.root.position.x+Math.sin(a)*5.4,2.4,player.root.position.z+Math.cos(a)*5.4);}
-   else camera.position.set(target.x-Math.sin(camYaw)*Math.cos(camPitch)*dist,
-     target.y+Math.sin(camPitch)*dist,target.z-Math.cos(camYaw)*Math.cos(camPitch)*dist);
+   else{const yaw=camYaw+camYawOffS;
+    camera.position.set(target.x-Math.sin(yaw)*Math.cos(camPitchS)*camDistS,
+     target.y+Math.sin(camPitchS)*camDistS,target.z-Math.cos(yaw)*Math.cos(camPitchS)*camDistS);
+    if(mode==='octagon'&&(onGround||inClinch)){ // keep camera inside the fence
+     const rr=Math.hypot(camera.position.x,camera.position.z);
+     if(rr>4.25){camera.position.x*=4.25/rr;camera.position.z*=4.25/rr;}}}
    camera.lookAt(target);}
  }
  renderer.render(scene,camera);}
@@ -1276,11 +1545,12 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  window.__lab={get player(){return player},get enemy(){return enemy},get mode(){return mode},
   STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
   setCamYaw(v){camYaw=v},get camYaw(){return camYaw},boneNames,
+  get camState(){return{dist:+camDistS.toFixed(2),pitch:+camPitchS.toFixed(2),targetY:+camTargetYS.toFixed(2),yawOff:+camYawOffS.toFixed(2),camPos:camera.position.toArray().map(x=>+x.toFixed(2))}},
   setStyles(p,e){selP=p;selE=e;},
   setDefense(p,e){selDefP=p;selDefE=e;if(player)player.defense=p;if(enemy)enemy.defense=e;},
   setAIBoth(v){window.__aiBoth=!!v;},setTemplates(p,e){selTplP=p;selTplE=e;return Promise.all([player?player.setTemplate(p):0,enemy?enemy.setTemplate(e):0]);},
   DEFENSES,FLOW_STYLE,SIGNATURES,TEMPLATES,BODY_REGIONS_2K26,ARSENAL,SIG_NAMES,STATE_GRAPH,arsenalFor,pickSignature,rangeState,setWrestlingState,gainFlow,legSlow,moveSpeedOf,
-  ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
+  COLL,strikeContact,fighterCollision,transferTo175,ufc:{tryClinch,groundTopPose,groundBottomPose,subAttackerPose,subDefenderPose,SUB_BY_POS,clinchKnee,breakClinch,tryTakedown,groundStrike,advancePosition,
    trySubmission,escapeAttempt,standUp,playerSignature,playerClinchTakedown,clearPair,
    get round(){return roundNum},get clock(){return roundClock},
    setClock(v){roundClock=v},get boutOver(){return boutOver}}};
