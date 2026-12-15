@@ -814,6 +814,7 @@ class Fighter{
 // FIGHTER vs FIGHTER body capsules + ENVIRONMENT bounds, penetration measured
 function fighterCollision(a,b){
  if(!COLL.enabled)return;
+ if((a.action&&(a.action.pair||a.action.pairRecv))||(b.action&&(b.action.pair||b.action.pairRecv)))return; // paired clip owns spacing
  const ground=a.posState.startsWith('ground')||b.posState.startsWith('ground');
  const clinch=a.posState==='clinch'||b.posState==='clinch';
  const minD=ground?0.30:(clinch?0.44:0.58);
@@ -890,11 +891,12 @@ const ACTIONS={
  uppercut:{clip:'uppercut',dur:.65,contact:.60,dmg:13,range:.95,zone:'head',launch:4.6},
  heelkick:{clip:'heelkick',dur:.8,contact:.45,dmg:14,range:1.18,zone:'body',launch:3.2},
  tieup:{clip:'tieup',dur:.8,contact:.5,dmg:6,range:.9,zone:'body',grapple:true},
- spear:{clip:'spear',dur:1.0,contact:.47,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8},
- stunner:{clip:'stunner',dur:1.1,contact:.47,dmg:18,range:.95,zone:'head',grapple:true},
- suplex:{clip:'suplex',dur:1.5,contact:.70,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv'},
+ spear:{clip:'spear',dur:.95,contact:.30,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8},
+ stunner:{clip:'stunner',dur:1.15,contact:.55,dmg:18,range:.95,zone:'head',grapple:true},
+ suplex:{clip:'suplex',dur:2.0,contact:.85,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv'},
+ german:{clip:'german',dur:2.7,contact:.75,dmg:23,range:.9,zone:'body',grapple:true,recv:'germanRecv'},
  weapon:{clip:'hook',dur:.55,contact:.55,dmg:19,range:1.3,zone:'head'},
- sigWrestler:{clip:'suplex',dur:1.0,contact:.6,dmg:26,range:.95,zone:'body',grapple:true,recv:'suplexRecv',signature:true},
+ sigWrestler:{clip:'german',dur:2.7,contact:.75,dmg:26,range:.95,zone:'body',grapple:true,recv:'germanRecv',signature:true},
  sigStriker:{clip:'hook',dur:.38,contact:.5,dmg:22,range:1.15,zone:'head',launch:5.2,signature:true},
  sigMMA:{clip:'uppercut',dur:.55,contact:.55,dmg:20,range:1.1,zone:'head',signature:true,takedownAfter:true},
  sigKarate:{clip:'heelkick',dur:.58,contact:.55,dmg:23,range:1.35,zone:'head',launch:3.6,signature:true},
@@ -920,7 +922,10 @@ const SIG_NAMES={
  lucha:['RANA DRIVER','SPRINGBOARD CUTTER','TOPE SUICIDA','LA MAGISTRAL','TORNILLO DIVE'],
  strongstyle:['BRAINBUSTER','LARIAT','GERMAN SUPLEX HOLD','ENZUIGIRI','DEATH VALLEY DRIVER'],
  shoot:['DOUBLE WRIST LOCK','LEG RIDE CRADLE','FRONT FACELOCK CHOKE','HEEL HOOK ROLL','SUPLEX TO MOUNT']};
-const SIG_CLIPS=['suplex','hook','uppercut','heelkick','spear','stunner','tieup','jab'];
+// PAIR clips are encoded in ONE shared frame (attacker anchor origin, +Z facing,
+// receiver dock offset baked in). Playback: both roots at anchor, same face, phases locked.
+const PAIR_RECV={suplex:'suplexRecv',german:'germanRecv',stunner:'stunnerRecv',spear:'spearRecv',uppercut:'uppercutRecv',heelkick:'heelkickRecv'};
+const SIG_CLIPS=['suplex','german','hook','uppercut','heelkick','spear','stunner','tieup','jab'];
 const ARSENAL={};
 for(const styleKey in SIG_NAMES){
  ARSENAL[styleKey]=SIG_NAMES[styleKey].map((nm,i)=>{
@@ -930,10 +935,10 @@ for(const styleKey in SIG_NAMES){
   ACTIONS[id]={clip,dur:.42+i*.13+(styleKey.length%4)*.04,contact:.48+(i%3)*.07,
    dmg:19+i*2.2+(styleKey.charCodeAt(0)%5),range:.95+(i%4)*.16,
    zone:i%3===2?'body':i%4===3?'leg':'head',
-   grapple:['suplex','tieup','spear','stunner'].includes(clip),
+   grapple:['suplex','german','tieup','spear','stunner'].includes(clip),
    launch:i%2?3.4+i*.5:0,signature:true,arsenalName:nm,styleKey,
    state:groundy?'groundTop':i===4?'clinch':'stand',
-   recv:clip==='suplex'?'suplexRecv':null,
+   recv:PAIR_RECV[clip]||null,
    weaponVisual:styleKey==='brawler'&&i===0,
    takedownAfter:styleKey==='mma'&&i===0};
   return id;});
@@ -968,20 +973,27 @@ function startAction(f,opp,name){
   if(d>range*.82&&d<range+1.6){const step=Math.min(d-range*.78,1.1);
    f.root.position.x+=Math.sin(f.face)*step;f.root.position.z+=Math.cos(f.face)*step;}}
  logMove(f,def.arsenalName||name);if(def.signature)f.lastSigAt=f.t;
- f.action={name,def,t:0,dur:def.dur/(f.st.strikeSpeed*f.seed.speedMul),hitDone:false,opp};
+ const pairClip=PAIR_RECV[def.clip]&&CLIPS[def.clip]&&CLIPS[PAIR_RECV[def.clip]];
+ const actDur=pairClip?CLIPS[def.clip].dur*.94:def.dur/(f.st.strikeSpeed*f.seed.speedMul);
+ f.action={name,def,t:0,dur:actDur,hitDone:false,opp};
  f.state=def.grapple?'grapple':'strike';
  if(def.weaponVisual&&f.chair)f.chair.visible=true;
- if(def.recv&&opp&&dist(f,opp)<2.6){opp.action={name:name+'Recv',def:{clip:def.recv,dur:def.dur,contact:9,dmg:0},t:0,dur:def.dur,hitDone:true,opp:f,recv:true};
-  opp.state='grapple';opp.root.position.set(f.root.position.x+Math.sin(f.face)*.55,RING_Y,f.root.position.z+Math.cos(f.face)*.55);
-  opp.face=f.face;}
+ if(pairClip&&opp&&opp.state!=='ko'&&dist(f,opp)<2.6){
+  // SHARED FRAME: receiver root = attacker anchor, same facing; receiver pose
+  // coordinates already carry the dock offset + root travel from the pair data.
+  const anchor=f.root.position.clone();anchor.y=RING_Y;
+  f.action.pair={opp,anchor,face:f.face,recvClip:PAIR_RECV[def.clip]};
+  opp.action={name:name+'Recv',def:{clip:PAIR_RECV[def.clip],dur:actDur,contact:9,dmg:0},t:0,dur:actDur,hitDone:true,opp:f,recv:true,pairRecv:true};
+  opp.state='grapple';opp.root.position.copy(anchor);opp.face=f.face;opp.vel.set(0,0,0);opp.vy=0;}
  return true;}
 function resolveHit(f){
  const _opp=f===player?enemy:player;if(_opp)strikeContact(f,_opp);
  const a=f.action,opp=a.opp;if(!opp||opp.state==='ko')return;
  const range=a.def.range*(a.def.grapple?f.st.grappleRange:f.st.strikeRange);
  let d=dist(f,opp),ang=angleTo(f,opp);
- if(ang<1.25)faceToward(f,opp); // strike tracking, fighting-game standard
- ang=angleTo(f,opp);
+ if(a.pair){d=0;ang=0;} // docked in shared frame: contact is by construction
+ else if(ang<1.25)faceToward(f,opp); // strike tracking, fighting-game standard
+ if(!a.pair)ang=angleTo(f,opp);
  if(d<=range+0.35&&ang<1.05){ // generous fighting-game arc ~120deg total
   const defS=DEFENSES[opp.defense];
   // REVERSAL (2K): defender timed Y in the contact window
@@ -1010,12 +1022,15 @@ function resolveHit(f){
   gainFlow(f,'pressure',3);
   opp.hp-=dmg;dmgNum(opp.root.position,'-'+Math.round(dmg),opp===player?'#ff5566':'#ffd84d');
   opp.hitZone=a.def.zone;
+  if(a.pair){ // receiver stays in the paired clip; down/KO applied at pair end
+   if(opp.hp<=0)opp.hp=0;
+  }else{
   const dir=opp.root.position.clone().sub(f.root.position);dir.y=0;dir.normalize();
   opp.vel.add(dir.multiplyScalar(2.2+dmg*.12));
   if(a.def.launch&&!opp.blocking)opp.vy=a.def.launch;
   if(opp.hp<=0){opp.hp=0;opp.state='ko';opp.downT=999;opp.action=null;banner('K.O.! '+(opp===player?'RIVAL WINS':'YOU WIN'));}
   else if(dmg>=16||a.def.launch){opp.state='down';opp.downT=1.7;opp.action=null;}
-  else{opp.state='hit';opp.hitT=.34;}
+  else{opp.state='hit';opp.hitT=.34;}}
   toast(f.st.name+' '+a.name.toUpperCase()+' connects');refreshHUD();
   if(a.def.takedownAfter&&opp.state!=='ko')setTimeout(()=>{if(opp.hp>0)tryTakedown(f,opp,true);},260);
  } else {f.stam=clamp(f.stam-6,0,100);f.flow=clamp(f.flow-4,0,100); // whiffs cost stamina + Flow
@@ -1025,7 +1040,7 @@ function playerStrike(){if(!playing||!player)return;player.aiDriven=false;
  startAction(player,enemy,name);}
 function playerHeavy(){if(!playing||!player)return;player.aiDriven=false;startAction(player,enemy,player.weapon?'weapon':player.st.heavy);}
 function playerGrapple(){if(!playing||!player)return;player.aiDriven=false;
- startAction(player,enemy,player.styleKey==='wrestler'&&player.comboStep%2?'suplex':'tieup');player.comboStep++;}
+ startAction(player,enemy,player.styleKey==='wrestler'?(player.comboStep%3===2?'german':player.comboStep%3===1?'suplex':'tieup'):'tieup');player.comboStep++;}
 // ---------- UFC 6 MMA grappling: clinch / takedown / ground / submission ----------
 function setPair(a,b,state,pos){a.posState=state;b.posState=state;a.partner=b;b.partner=a;
  a.groundPos=pos||null;b.groundPos=pos||null;a.action=null;b.action=null;a.vel.set(0,0,0);b.vel.set(0,0,0);}
@@ -1320,9 +1335,25 @@ function updateFighter(f,opp,dt){
   if(!a.hitDone&&ph>=a.def.contact){a.hitDone=true;if(!a.recv)resolveHit(f);}
   const clipT=ph*(CLIPS[a.def.clip]?CLIPS[a.def.clip].dur:1);
   const cp=clipPose(a.def.clip,clipT);
-  const env=Math.sin(clamp(ph,0,1)*Math.PI);
-  P=cp?blendPose(stancePose(f.st,f.seed,f.t,false),cp,.25+.75*env):stancePose(f.st,f.seed,f.t,false);
-  if(ph>=1){f.action=null;if(f.state==='strike'||f.state==='grapple')f.state='idle';}
+  if(a.pair||a.pairRecv){ // paired clip plays FULL pose (stance blend tangled bodies)
+   const ramp=clamp(ph/.07,0,1);
+   P=cp?blendPose(stancePose(f.st,f.seed,f.t,false),cp,ramp):stancePose(f.st,f.seed,f.t,false);
+  }else{
+   const env=Math.sin(clamp(ph,0,1)*Math.PI);
+   P=cp?blendPose(stancePose(f.st,f.seed,f.t,false),cp,.25+.75*env):stancePose(f.st,f.seed,f.t,false);}
+  if(ph>=1){
+   if(a.pair){ // relocate roots to clip-final pelvis spots (no snap), receiver down
+    const opp=a.pair.opp,face=a.pair.face,anch=a.pair.anchor;
+    const fin=c=>CLIPS[c].keys[CLIPS[c].keys.length-1].pose.pelvis;
+    const wp=p=>{const r=rotY(p,face);return[anch.x+r[0],anch.z+r[2]];};
+    const [ax,az]=wp(fin(a.def.clip)),[rx,rz]=wp(fin(a.pair.recvClip));
+    f.root.position.x=clamp(ax,-4.15,4.15);f.root.position.z=clamp(az,-4.15,4.15);
+    if(opp){opp.root.position.x=clamp(rx,-4.15,4.15);opp.root.position.z=clamp(rz,-4.15,4.15);
+     opp.root.position.y=RING_Y;opp.face=face;opp.action=null;
+     if(opp.hp<=0){opp.state='ko';opp.downT=999;banner('K.O.! '+(opp===player?'RIVAL WINS':'YOU WIN'));}
+     else if(a.def.grapple){opp.state='down';opp.downT=1.8;}
+     else{opp.state='hit';opp.hitT=.4;}}}
+   f.action=null;if(f.state==='strike'||f.state==='grapple')f.state='idle';}
  } else if(f.state==='hit'){
   f.hitT-=dt;P=hitPose(f.st,f.seed,f.t,f.hitZone||'head');
   if(f.hitT<=0)f.state='idle';
@@ -1510,6 +1541,12 @@ function animate(){requestAnimationFrame(animate);
     const o1=wrap(bot.face+Math.PI/2-camYaw),o2=wrap(bot.face-Math.PI/2-camYaw);
     dYawOff=Math.abs(o1)<Math.abs(o2)?o1:o2;} // nearest side, smallest swing
    else if(inClinch&&mode!=='menu'){dDist=5.6;dPitch=Math.max(camPitch,.42);dTY=1.05;}
+   const inPair=[player,enemy].some(f=>f.action&&(f.action.pair||f.action.pairRecv));
+   if(inPair&&mode!=='menu'){dDist=4.7;dPitch=Math.max(camPitch,.40);dTY=.95;
+    const atk=player.action&&player.action.pair?player:enemy;
+    const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+    const o1=wrap(atk.face+Math.PI/2-camYaw),o2=wrap(atk.face-Math.PI/2-camYaw);
+    dYawOff=Math.abs(o1)<Math.abs(o2)?o1:o2;} // side angle: lift/landing read across frame
    const k=1-Math.exp(-dt*4.2); // smooth in and back out, no snap
    camDistS+=(dDist-camDistS)*k;camPitchS+=(dPitch-camPitchS)*k;
    camTargetYS+=(dTY-camTargetYS)*k;
@@ -1547,7 +1584,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  enemy.root.position.set(1.1,RING_Y,0);enemy.face=-Math.PI/2;
  window.__bootDone=true;$('loadMsg').textContent='Real template bodies ready — pick a mode';
  window.__lab={get player(){return player},get enemy(){return enemy},get mode(){return mode},
-  STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,get CLIPS(){return CLIPS},
+  STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,startAction,PAIR_RECV,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,get CLIPS(){return CLIPS},
   setCamYaw(v){camYaw=v},get camYaw(){return camYaw},boneNames,
   get camState(){return{dist:+camDistS.toFixed(2),pitch:+camPitchS.toFixed(2),targetY:+camTargetYS.toFixed(2),yawOff:+camYawOffS.toFixed(2),camPos:camera.position.toArray().map(x=>+x.toFixed(2))}},
   setStyles(p,e){selP=p;selE=e;},
