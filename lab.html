@@ -541,8 +541,11 @@ const MBLAB_TO_ATLAS={root:'J_Root',pelvis:'J_Hips',spine01:'J_Spine1',spine02:'
  upperarm_twist_L:'J_Shoulder_L',upperarm_twist_R:'J_Shoulder_R',breast_L:'J_Chest',breast_R:'J_Chest'};
 for(const side of ['L','R'])for(const fg of ['thumb','index','middle','ring','pinky']){
  const F=fg[0].toUpperCase()+fg.slice(1);
- for(let i=0;i<4;i++){const src=fg+(i===0?'00':'0'+i)+'_'+side;
-  MBLAB_TO_ATLAS[src]='J_'+F+'F'+(fg==='thumb'?i+1:i)+'_'+side;}}
+ // MB-Lab thumb joints are thumb01..03 (no thumb00); atlas J_ThumbF1..F3.
+ // Old map sent thumb03 -> nonexistent J_ThumbF4 -> fallback J_Hips: thumb
+ // vertices stretched to hips = thin rod artifact through the body.
+ const srcs=fg==='thumb'?[1,2,3]:[0,1,2,3];
+ for(const i of srcs)MBLAB_TO_ATLAS[fg+'0'+i+'_'+side]='J_'+F+'F'+i+'_'+side;}
 function transferTo175(tplScene){
  const body=cloneSkinned(template); // atlas 175 hierarchy
  const atlasBones={},atlasOrder=[];
@@ -649,6 +652,16 @@ class Fighter{
   const walk=(o,pq)=>{const q=pq.clone();if(o.isBone&&this.rest[o.name])q.multiply(this.rest[o.name].q);
    if(o.isBone)this.restWorldQ[o.name]=q;for(const c of o.children)walk(c,q);};
   walk(this.body,new THREE.Quaternion());
+  // rest pelvis basis (root-local) for full-orientation pose alignment
+  this.root.updateMatrixWorld(true);
+  const rp=n=>this.root.worldToLocal(this.bones[n].getWorldPosition(new THREE.Vector3()));
+  const basis=(pelvis,chest,hipL,hipR)=>{const up=chest.clone().sub(pelvis).normalize();
+   let right=hipL.clone().sub(hipR);right.addScaledVector(up,-right.dot(up)).normalize();
+   const fwd=new THREE.Vector3().crossVectors(right,up).normalize();
+   right=new THREE.Vector3().crossVectors(up,fwd).normalize();
+   return new THREE.Matrix4().makeBasis(right,up,fwd);};
+  this._basis=basis;
+  this.restBasis=basis(rp(this.B.hips),rp(this.B.chest),rp(this.B.legL),rp(this.B.legR));
   this.skelHelper=new THREE.SkeletonHelper(this.body);this.skelHelper.visible=skelOn;scene.add(this.skelHelper);
   if(this.bones[this.B.wrR])this.bones[this.B.wrR].add(this.chair);
   this.boneCount=Object.keys(this.bones).length;}
@@ -722,19 +735,34 @@ class Fighter{
   if(hips){const tw=this.root.localToWorld(V3(P.pelvis));
    hips.parent.updateWorldMatrix(true,false);
    hips.position.copy(hips.parent.worldToLocal(tw));}
-  if(this.bodyKind==='mblab'&&hips){
-   // MB-Lab pelvis rest orientation is standing; pitch it with the pose
-   // (lying/ground poses need pelvis rotated, spine aim alone leaves hips upright)
-   const dir=V3(P.chest).sub(V3(P.pelvis)).normalize();
-   const pitch=Math.atan2(dir.z,dir.y);
-   const right=new THREE.Vector3(1,0,0).applyQuaternion(this.root.quaternion);
-   const qd=new THREE.Quaternion().setFromAxisAngle(right,pitch);
+  if((this.bodyKind==='mblab'||this.rig175)&&hips&&this.restBasis){
+   // Full pelvis orientation from pose basis (right=hipL-hipR, up=chest-pelvis).
+   // Pitch-only left receiver shoulders/hips .3-.42m off target in pair poses
+   // where the receiver yaws/rolls (spear/uppercut); basis delta aligns all axes.
+   const tb=this._basis(V3(P.pelvis),V3(P.chest),V3(P.hipL||P.pelvis),V3(P.hipR||P.pelvis));
+   const delta=new THREE.Quaternion().setFromRotationMatrix(
+    tb.multiply(this.restBasis.clone().transpose()));
    const restW=this.restWorldQ[B.hips].clone()
     .premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),this.root.rotation.y));
-   const wantW=qd.multiply(restW);
+   const wantW=delta.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),this.root.rotation.y)).multiply(this.restWorldQ[B.hips]);
    hips.parent.updateWorldMatrix(true,false);
    const pq=hips.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
    hips.quaternion.copy(pq.multiply(wantW));}
+  // Ground-reach clamp: if both feet target the mat but leg length cannot
+  // reach from pose pelvis height (template legs shorter than pose assumes),
+  // drop pelvis by the excess so feet plant instead of dangling short.
+  if(P.ftL&&P.ftR&&P.ftL[1]<.16&&P.ftR[1]<.16&&hips){
+   this.root.updateMatrixWorld(true);
+   let excess=0;
+   for(const [leg,knee,foot,role] of [[B.legL,B.kneeL,B.footL,'ftL'],[B.legR,B.kneeR,B.footR,'ftR']]){
+    const lp=this.boneWorld(leg,new THREE.Vector3()),kp=this.boneWorld(knee,new THREE.Vector3()),
+     fp=this.boneWorld(foot,new THREE.Vector3());
+    const legLen=lp.distanceTo(kp)+kp.distanceTo(fp);
+    const tw=this.root.localToWorld(V3(P[role]));
+    excess=Math.max(excess,lp.distanceTo(tw)-legLen*.985);}
+   if(excess>0){const hw=hips.getWorldPosition(new THREE.Vector3());hw.y-=excess;
+    hips.parent.updateWorldMatrix(true,false);
+    hips.position.copy(hips.parent.worldToLocal(hw));this.root.updateMatrixWorld(true);}}
   this.root.updateMatrixWorld(true);
   const W=r=>this.root.localToWorld(V3(P[r]));
   this.aim(B.spine1,B.spine2,W('spineMid'));
@@ -747,8 +775,14 @@ class Fighter{
    if(nb&&this.bones[B.head]){const q0=nb.quaternion.clone();this.aim(B.neck,B.head,W('head'));
     const ang=q0.angleTo(nb.quaternion),maxA=.62;
     if(ang>maxA)nb.quaternion.copy(q0.slerp(nb.quaternion,maxA/ang));}}
-  if(!this.rig175){this.aim(B.clavL,B.shL,W('shL'));this.aim(B.clavR,B.shR,W('shR'));}
-  // transferred template rig: clavicle aim collapses shoulder volume; keep bind clavicles
+  // Clavicle aim, rotation-limited: full aim collapses shoulder volume on
+  // transferred rigs, no aim leaves shoulders up to .42m from pose targets
+  // in receiver poses. Limited aim splits the difference.
+  for(const [clav,sh,role] of [[B.clavL,B.shL,'shL'],[B.clavR,B.shR,'shR']]){
+   const cb=this.bones[clav];if(cb&&this.bones[sh]){const q0=cb.quaternion.clone();
+    this.aim(clav,sh,W(role));
+    const ang=q0.angleTo(cb.quaternion),maxA=this.rig175?.55:9;
+    if(ang>maxA)cb.quaternion.copy(q0.slerp(cb.quaternion,maxA/ang));}}
   this.twoBone(B.shL,B.elL,B.wrL,V3(P.haL),V3(P.elL));
   this.twoBone(B.shR,B.elR,B.wrR,V3(P.haR),V3(P.elR));
   this.twoBone(B.legL,B.kneeL,B.footL,V3(P.ftL),V3([P.knL[0],P.knL[1],P.knL[2]+.6]));
@@ -797,9 +831,10 @@ class Fighter{
      this.twoBone(B['sh'+side],B['el'+side],B['wr'+side],newWr,pole);
      this.root.updateMatrixWorld(true);}}}
   // measured pose fidelity: wrist/foot world vs target world
-  let err=0,cnt=0;
+  let err=0,cnt=0;this.poseErrParts={};
   for(const [bone,role] of [[B.wrL,'haL'],[B.wrR,'haR'],[B.footL,'ftL'],[B.footR,'ftR'],[B.head,'head']]){
-   const bw=this.boneWorld(bone,new THREE.Vector3());err+=bw.distanceTo(W(role));cnt++;}
+   const bw=this.boneWorld(bone,new THREE.Vector3());const d=bw.distanceTo(W(role));
+   this.poseErrParts[role]=+d.toFixed(3);err+=d;cnt++;}
   this.poseErr=err/cnt;
   // joint-limit violations: elbow/knee interior angle must stay 15..175 deg
   this.limitViol=0;
