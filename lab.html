@@ -281,8 +281,8 @@ function stancePose(st,seed,t,moving){
  const P={pelvis:[0,hipH,0],spineLow:[0,hipH+.14,st.lean*.3],spineMid:[0,hipH+.30,st.lean*.6],
   chest:[0,hipH+.44,st.lean],neck:[0,hipH+.62,st.lean*1.1],head:[0,hipH+.74,st.lean*1.15],
   shL:[.21,hipH+.56,st.lean],shR:[-.21,hipH+.56,st.lean],
-  elL:[W*.75,st.guardH-.34,st.guardF*.55],elR:[-W*.75,st.guardH-.34,st.guardF*.55],
-  haL:[st.guardW,st.guardH*seed.guardMul,st.guardF],haR:[-st.guardW,st.guardH*seed.guardMul-.07,st.guardF*.85],
+  elL:[W*.75+(seed.spread||0),st.guardH-.34,st.guardF*.55+(seed.spread||0)*.35],elR:[-W*.75-(seed.spread||0),st.guardH-.34,st.guardF*.55+(seed.spread||0)*.35],
+  haL:[st.guardW+(seed.spread||0)*.55,st.guardH*seed.guardMul,st.guardF+(seed.spread||0)*.3],haR:[-st.guardW-(seed.spread||0)*.55,st.guardH*seed.guardMul-.07,st.guardF*.85+(seed.spread||0)*.3],
   hipL:[.11,hipH-.06,0],hipR:[-.11,hipH-.06,0],
   knL:[W*.8,hipH*.52,L*.34],knR:[-W*.8,hipH*.52,-L*.18],
   ftL:[W,.06,L*.62],ftR:[-W,.06,-L*.62]};
@@ -472,7 +472,7 @@ function sprawlPose(st,seed,t){const P=stancePose(st,seed,t,false);
 // natural = root speed (m/s) at which the clip plays 1 clip-second per game-second
 // with zero foot-skate (calibrated in-engine, see PROOF.md). Phase advances by
 // distance travelled / natural, never by wall-clock alone.
-const GAIT={walk:{natural:1.40,strideL:1.25,strideR:1.25},run:{natural:.95,strideL:1.44,strideR:1.03},pelvisDrop:.06};
+const GAIT={walk:{natural:2.6,strideL:1.0,strideR:1.0},run:{natural:3.2,strideL:1.0,strideR:1.0},pelvisDrop:.06}; // AnimIT locomotion: travel/dur measured in converter
 function gaitPose(f,dt,speed){
  const clipName=speed>3.6?'run':'walk',g=GAIT[clipName],clip=CLIPS[clipName];
  f.gaitPhase=((f.gaitPhase||0)+dt*speed/g.natural)%(clip?clip.dur:2);
@@ -672,7 +672,7 @@ class Fighter{
       else if(m.name&&m.name.startsWith('MBlab_generic')){m.color.set(0x33261e);m.roughness=.85;}
       else if(m.name&&m.name.startsWith('MBlab_pupil')){m.color.set(0x0a0a0a);m.roughness=.25;}
       else if(m.name&&m.name.startsWith('MBLab_Iris')){m.color.set(0x4a2c14);m.roughness=.2;}}}});
-    this.tplHeight=1.90*t.height;this.tplWidth=sc;this.tplSrc=t.src+' REAL MESH';this.tplReal=true;this.bodyDepth=(t.meshH?({ 'super-heavyweight':.487,powerhouse:.391,showman:.420,technician:.344,highflyer:.340,luchador:.322,'powerhouse-w':.371,'athletic-w':.338,'striker-w':.330}[k]||.36):.36)*sc;
+    this.tplHeight=1.90*t.height;this.tplWidth=sc;this.tplSrc=t.src+' REAL MESH';this.tplReal=true;this.bodyDepth=(t.meshH?({ 'super-heavyweight':.487,powerhouse:.391,showman:.420,technician:.344,highflyer:.340,luchador:.322,'powerhouse-w':.371,'athletic-w':.338,'striker-w':.330}[k]||.36):.36)*sc;this.seed.spread=Math.max(0,(this.bodyDepth-.33)*.85);
    }catch(e){toast('Template mesh failed to load: '+e.message);console.error(e);}
    return;}
   // SUBSTITUTE parametric CAW shape on the 175 rig (no mesh exists for these)
@@ -686,7 +686,7 @@ class Fighter{
  setStyle(k){this.styleKey=k;this.st=STYLES[k];this.weapon=k==='brawler'?'chair':null;
   if(this.chair)this.chair.visible=false;}
  reseed(n){const rnd=mulberry(n);this.seed={num:n,widthMul:.92+rnd()*.16,guardMul:.94+rnd()*.12,hipMul:.97+rnd()*.06,
-  speedMul:.92+rnd()*.16,powerMul:.92+rnd()*.16,bounceMul:.8+rnd()*.5,comboBias:rnd()};}
+  speedMul:.92+rnd()*.16,powerMul:.92+rnd()*.16,bounceMul:.8+rnd()*.5,comboBias:rnd(),spread:this.seed?this.seed.spread||0:0};}
  resetBones(){for(const n in this.bones){this.bones[n].quaternion.copy(this.rest[n].q);this.bones[n].position.copy(this.rest[n].p);}}
  boneWorld(name,out){const b=this.bones[name];b.updateWorldMatrix(true,false);return b.getWorldPosition(out);}
  aim(boneName,childName,targetWorld){
@@ -742,7 +742,11 @@ class Fighter{
   this.aim(B.chest,B.neck,W('neck'));
   // MB-Lab neck segment is long: head target sits below neck bone, aiming
   // flips the head. Keep rest neck/head orientation on template rigs.
-  if(this.bodyKind!=='mblab'&&!this.rig175)this.aim(B.neck,B.head,W('head'));
+  if(this.bodyKind!=='mblab'){ // aim neck->head, rotation-limited so long-neck templates don't flip
+   const nb=this.bones[B.neck];
+   if(nb&&this.bones[B.head]){const q0=nb.quaternion.clone();this.aim(B.neck,B.head,W('head'));
+    const ang=q0.angleTo(nb.quaternion),maxA=.62;
+    if(ang>maxA)nb.quaternion.copy(q0.slerp(nb.quaternion,maxA/ang));}}
   if(!this.rig175){this.aim(B.clavL,B.shL,W('shL'));this.aim(B.clavR,B.shR,W('shR'));}
   // transferred template rig: clavicle aim collapses shoulder volume; keep bind clavicles
   this.twoBone(B.shL,B.elL,B.wrL,V3(P.haL),V3(P.elL));
@@ -762,28 +766,28 @@ class Fighter{
    const torsoR=Math.max(.17,(this.bodyDepth||.36)*.52);
    for(const side of ['L','R']){
     // UPPER ARM vs torso (boss defect: arms squashing into body on big templates)
-    for(let iter=0;iter<2;iter++){
+    for(let iter=0;iter<3;iter++){
      const sh=BW(B['sh'+side]),el0=BW(B['el'+side]);
      const ru=segSegDist(el0,el0,torsoA,torsoB); // elbow point: shoulder joint sits inside torso by anatomy
      const penU=(torsoR+0.075)-ru.dist;
      if(iter===0)COLL.selfBefore=Math.max(COLL.selfBefore,penU);
      if(penU<=0.002){COLL.selfAfter=Math.max(COLL.selfAfter,Math.max(0,penU));break;}
-     if(iter===1){COLL.selfAfter=Math.max(COLL.selfAfter,penU);break;}
+     if(iter===2){COLL.selfAfter=Math.max(COLL.selfAfter,penU);break;}
      const awayU=el0.clone().sub(ru.c2);awayU.y*=.2;
      if(awayU.lengthSq()<1e-6)awayU.set(side==='L'?1:-1,0,.3);
      awayU.normalize();
      const wr0=BW(B['wr'+side]);
-     const newEl=this.root.worldToLocal(el0.clone().addScaledVector(awayU,penU+.015));
-     const newWrU=this.root.worldToLocal(wr0.clone().addScaledVector(awayU,(penU+.015)*.55));
+     const newEl=this.root.worldToLocal(el0.clone().addScaledVector(awayU,penU+.03));
+     const newWrU=this.root.worldToLocal(wr0.clone().addScaledVector(awayU,(penU+.03)*.8));
      this.twoBone(B['sh'+side],B['el'+side],B['wr'+side],newWrU,newEl);
      this.root.updateMatrixWorld(true);}
-    for(let iter=0;iter<2;iter++){
+    for(let iter=0;iter<3;iter++){
      const el=BW(B['el'+side]),wr=BW(B['wr'+side]);
      const r=segSegDist(el,wr,torsoA,torsoB);
      const pen=(torsoR+0.055)-r.dist;
      if(iter===0)COLL.selfBefore=Math.max(COLL.selfBefore,pen);
      if(pen<=0.002){COLL.selfAfter=Math.max(COLL.selfAfter,Math.max(0,pen));break;}
-     if(iter===1){COLL.selfAfter=Math.max(COLL.selfAfter,pen);break;}
+     if(iter===2){COLL.selfAfter=Math.max(COLL.selfAfter,pen);break;}
      // push wrist target away from torso axis, in fighter-local space
      const away=wr.clone().sub(r.c2);away.y*=.3;
      if(away.lengthSq()<1e-6)away.set(side==='L'?1:-1,0,.4);
@@ -882,13 +886,13 @@ function angleTo(f,target){const want=Math.atan2(target.root.position.x-f.root.p
  let d=want-f.face;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d);}
 const ACTIONS={
  jab:{clip:'jab',dur:.34,contact:.55,dmg:7,range:1,zone:'head'},
- hook:{clip:'hook',dur:.42,contact:.55,dmg:10,range:1,zone:'head'},
- uppercut:{clip:'uppercut',dur:.5,contact:.6,dmg:13,range:.95,zone:'head',launch:4.6},
- heelkick:{clip:'heelkick',dur:.62,contact:.58,dmg:14,range:1.18,zone:'body',launch:3.2},
+ hook:{clip:'hook',dur:.55,contact:.57,dmg:10,range:1,zone:'head'},
+ uppercut:{clip:'uppercut',dur:.65,contact:.60,dmg:13,range:.95,zone:'head',launch:4.6},
+ heelkick:{clip:'heelkick',dur:.8,contact:.45,dmg:14,range:1.18,zone:'body',launch:3.2},
  tieup:{clip:'tieup',dur:.8,contact:.5,dmg:6,range:.9,zone:'body',grapple:true},
- spear:{clip:'spear',dur:.85,contact:.55,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8},
- stunner:{clip:'stunner',dur:.9,contact:.55,dmg:18,range:.95,zone:'head',grapple:true},
- suplex:{clip:'suplex',dur:1.15,contact:.62,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv'},
+ spear:{clip:'spear',dur:1.0,contact:.47,dmg:17,range:1.25,zone:'body',grapple:true,launch:3.8},
+ stunner:{clip:'stunner',dur:1.1,contact:.47,dmg:18,range:.95,zone:'head',grapple:true},
+ suplex:{clip:'suplex',dur:1.5,contact:.70,dmg:21,range:.9,zone:'body',grapple:true,recv:'suplexRecv'},
  weapon:{clip:'hook',dur:.55,contact:.55,dmg:19,range:1.3,zone:'head'},
  sigWrestler:{clip:'suplex',dur:1.0,contact:.6,dmg:26,range:.95,zone:'body',grapple:true,recv:'suplexRecv',signature:true},
  sigStriker:{clip:'hook',dur:.38,contact:.5,dmg:22,range:1.15,zone:'head',launch:5.2,signature:true},
@@ -1543,7 +1547,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
  enemy.root.position.set(1.1,RING_Y,0);enemy.face=-Math.PI/2;
  window.__bootDone=true;$('loadMsg').textContent='Real template bodies ready — pick a mode';
  window.__lab={get player(){return player},get enemy(){return enemy},get mode(){return mode},
-  STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,
+  STYLES,ACTIONS,GAIT,scene,camera,renderer,THREE,aiThink,updateFighter,gaitPose,startMode,playerStrike,playerGrapple,playerHeavy,inputAngle,stancePose,clipPose,get CLIPS(){return CLIPS},
   setCamYaw(v){camYaw=v},get camYaw(){return camYaw},boneNames,
   get camState(){return{dist:+camDistS.toFixed(2),pitch:+camPitchS.toFixed(2),targetY:+camTargetYS.toFixed(2),yawOff:+camYawOffS.toFixed(2),camPos:camera.position.toArray().map(x=>+x.toFixed(2))}},
   setStyles(p,e){selP=p;selE=e;},
