@@ -1,0 +1,272 @@
+{
+ "_comment": "Template-body data as Bannon actually organizes/labels it. Every label traced to a boss-repo file; no invented WWE-internal names.",
+ "sources": [
+  {
+   "repo": "mhvnsnt/Bannon",
+   "path": "assets/creation/caw-templates-2k26.json",
+   "size": 153055,
+   "what": "200 CAW template slots charIds 3000-3199; 6 body_shapes; movesets verbatim 2K26 CharMoveSetDataTable; body presets body_source:'bannon-derived' per that file's _meta.body_provenance",
+   "body_shapes": {
+    "M_CRUISE": {
+     "label": "Male \u00b7 Cruiserweight",
+     "body": {
+      "fem": 0,
+      "musc": 0.55,
+      "fat": 0.15,
+      "height": 0.92
+     }
+    },
+    "M_ATHLETIC": {
+     "label": "Male \u00b7 Athletic",
+     "body": {
+      "fem": 0,
+      "musc": 0.7,
+      "fat": 0.18,
+      "height": 1.0
+     }
+    },
+    "M_POWER": {
+     "label": "Male \u00b7 Powerhouse",
+     "body": {
+      "fem": 0,
+      "musc": 0.9,
+      "fat": 0.32,
+      "height": 1.06
+     }
+    },
+    "M_GIANT": {
+     "label": "Male \u00b7 Giant",
+     "body": {
+      "fem": 0,
+      "musc": 0.85,
+      "fat": 0.5,
+      "height": 1.18
+     }
+    },
+    "F_ATHLETIC": {
+     "label": "Female \u00b7 Athletic",
+     "body": {
+      "fem": 1,
+      "musc": 0.5,
+      "fat": 0.2,
+      "height": 0.9
+     }
+    },
+    "F_POWER": {
+     "label": "Female \u00b7 Powerhouse",
+     "body": {
+      "fem": 1,
+      "musc": 0.72,
+      "fat": 0.28,
+      "height": 0.98
+     }
+    }
+   },
+   "shape_counts": {
+    "M_ATHLETIC": 92,
+    "M_CRUISE": 32,
+    "M_POWER": 27,
+    "M_GIANT": 17,
+    "F_ATHLETIC": 16,
+    "F_POWER": 16
+   }
+  },
+  {
+   "repo": "mhvnsnt/Bannon",
+   "path": "assets/creation/western-heart/templates/body-templates.json",
+   "size": 5949,
+   "what": "9 starter BODY templates (3 Heavyweight/3 Cruiserweight/3 Women's); body_type labels from WWF No Mercy CAW list per file _comment; base_mesh GLBs in templates/meshes/ (~2.03-2.10MB each) are MB-Lab headless bakes, AGPL-3.0 per templates/README.md; meshes NOT in this package, proportions/skin_tone drive 175-rig morph",
+   "templates": [
+    {
+     "id": "super-heavyweight",
+     "name": "Super Heavyweight",
+     "division": "Heavyweight",
+     "gender": "male",
+     "body_type": "Super Heavy",
+     "proportions": {
+      "height": 1.02,
+      "muscle": 1.05,
+      "weight": 1.42
+     },
+     "skin_tone": "#8a5240",
+     "head_shape": "male_5",
+     "base_mesh": "customization/templates/meshes/super-heavyweight.glb"
+    },
+    {
+     "id": "powerhouse",
+     "name": "Brawler",
+     "division": "Heavyweight",
+     "gender": "male",
+     "body_type": "Brawler",
+     "proportions": {
+      "height": 1.0,
+      "muscle": 1.15,
+      "weight": 1.12
+     },
+     "skin_tone": "#c98d5e",
+     "head_shape": "male_1",
+     "base_mesh": "customization/templates/meshes/powerhouse.glb"
+    },
+    {
+     "id": "showman",
+     "name": "Showman",
+     "division": "Heavyweight",
+     "gender": "male",
+     "body_type": "Icon",
+     "proportions": {
+      "height": 1.01,
+      "muscle": 1.22,
+      "weight": 1.16
+     },
+     "skin_tone": "#a06a42",
+     "head_shape": "male_3",
+     "base_mesh": "customization/templates/meshes/showman.glb"
+    },
+    {
+     "id": "technician",
+     "name": "Technician",
+     "division": "Cruiserweight",
+     "gender": "male",
+     "body_type": "Medium 1",
+     "proportions": {
+      "height": 1.0,
+      "muscle": 1.0,
+      "weight": 1.0
+     },
+     "skin_tone": "#e8a87c",
+     "head_shape": "male_3",
+     "base_mesh": "customization/templates/meshes/technician.glb"
+    },
+    {
+     "id": "highflyer",
+     "name": "High-Flyer",
+     "division": "Cruiserweight",
+     "gender": "male",
+     "body_type": "Showman",
+     "proportions": {
+      "height": 0.99,
+      "muscle": 1.1,
+      "weight": 1.02
+     },
+     "skin_tone": "#f7c2a1",
+     "head_shape": "male_2",
+     "base_mesh": "customization/templates/meshes/highflyer.glb"
+    },
+    {
+     "id": "luchador",
+     "name": "Luchador",
+     "division": "Cruiserweight",
+     "gender": "male",
+     "body_type": "Skinny 1",
+     "proportions": {
+      "height": 1.02,
+      "muscle": 0.85,
+      "weight": 0.86
+     },
+     "skin_tone": "#d89671",
+     "head_shape": "male_4",
+     "base_mesh": "customization/templates/meshes/luchador.glb"
+    },
+    {
+     "id": "powerhouse-w",
+     "name": "Powerhouse (Women's)",
+     "division": "Women's",
+     "gender": "female",
+     "body_type": "Athletic F",
+     "proportions": {
+      "height": 1.03,
+      "muscle": 1.2,
+      "weight": 1.25
+     },
+     "skin_tone": "#c98d5e",
+     "head_shape": "female_1",
+     "base_mesh": "customization/templates/meshes/powerhouse-w.glb"
+    },
+    {
+     "id": "athletic-w",
+     "name": "Athlete (Women's)",
+     "division": "Women's",
+     "gender": "female",
+     "body_type": "Athletic F",
+     "proportions": {
+      "height": 1.0,
+      "muscle": 1.08,
+      "weight": 1.02
+     },
+     "skin_tone": "#e8a87c",
+     "head_shape": "female_2",
+     "base_mesh": "customization/templates/meshes/athletic-w.glb"
+    },
+    {
+     "id": "striker-w",
+     "name": "Striker (Women's)",
+     "division": "Women's",
+     "gender": "female",
+     "body_type": "Petite F",
+     "proportions": {
+      "height": 0.96,
+      "muscle": 0.95,
+      "weight": 0.88
+     },
+     "skin_tone": "#f7c2a1",
+     "head_shape": "female_3",
+     "base_mesh": "customization/templates/meshes/striker-w.glb"
+    }
+   ]
+  },
+  {
+   "repo": "mhvnsnt/Bannon",
+   "path": "assets/creation/casbodyadjustments_rows.json",
+   "size": 211415,
+   "what": "CASBodyAdjustments.jsfb decoded 2026-11-21 (docs/2K26-BODY-MORPHS.md): weight-adjustment matrix, NOT geometry",
+   "rows": 8850,
+   "col0_distinct": 30,
+   "col1_distinct": 59,
+   "steps": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "weight_min": 0.2087,
+   "weight_max": 1.0
+  },
+  {
+   "repo": "mhvnsnt/Bannon",
+   "path": "assets/creation/wwe2k26-body-morphs.json",
+   "size": 7954,
+   "what": "regions_2k26: 12 Body_Morph regions; liveGeometry false; region hashes in body_morph_hashes.json unresolved to extracted files",
+   "regions": [
+    "Arms",
+    "Arms_Lower",
+    "Arms_Upper",
+    "Back",
+    "Buttocks",
+    "Chest",
+    "Legs",
+    "Legs_Lower",
+    "Legs_Upper",
+    "Neck",
+    "Shoulders",
+    "Stomach"
+   ]
+  },
+  {
+   "repo": "mhvnsnt/Bannon",
+   "path": "assets/creation/body_morph_hashes.json",
+   "size": 3081,
+   "what": "12 regions x 10 u64 asset hashes; do not resolve to any extracted file yet (per wwe2k26-body-morphs.json)"
+  }
+ ],
+ "not_found_in_boss_material": [
+  "No decoded BodyTypeMatrixData / SuperstarArchetypes / CharacterAppearances values: those names appear only as inventoried-not-decoded entries in caw-templates-2k26.json _meta.body_provenance; no .jsfb file exists in local workspace or Bannon/Bannon-game code search (0 hits); XXXSL in-game-assets/sources/wwe2k-cak/README.md describes .jsfb payloads as obfuscated binary catalog, not decoded body values.",
+  "No 2K26 CAS template body mesh in boss material; western-heart templates/meshes/*.glb are MB-Lab bakes (AGPL-3.0), fetchable by parent from Bannon if boss wants them skinned instead of parametric morph."
+ ],
+ "lab_wiring": "lab.html TEMPLATES = 6 caw-templates-2k26 body_shapes (fem/musc/fat/height verbatim) + 9 western-heart body-templates (proportions height/weight/muscle + skin_tone verbatim), selectable per fighter; morph is parametric scale on 175-joint rig, labeled substitute geometry with real parameter values."
+}
